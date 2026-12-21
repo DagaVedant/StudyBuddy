@@ -316,7 +316,7 @@ export default function MarkupClient({worksheetId, questions}: Props) {
           className="mt-2 h-1 overflow-hidden rounded bg-wash-strong"
         >
           <div
-            className="h-full bg-accent"
+            className="h-full bg-accent transition-[width] duration-200"
             style={{width: (marked / questions.length) * 100 + '%'}}
           />
         </div>

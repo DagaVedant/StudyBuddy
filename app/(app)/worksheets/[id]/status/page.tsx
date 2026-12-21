@@ -160,7 +160,7 @@ export default async function StatusPage({
             className="mt-6 h-1.5 overflow-hidden rounded bg-wash-strong"
           >
             <div
-              className="h-full bg-accent"
+              className="h-full bg-accent transition-[width] duration-500"
               style={{width: barWidth + '%'}}
             />
           </div>

@@ -260,7 +260,7 @@ export function CheckClient({
         aria-label="Questions checked"
       >
         <div
-          className="h-full bg-fg"
+          className="h-full bg-fg transition-[width] duration-200"
           style={{width: ((done / questions.length) * 100) + '%'}}
         />
       </div>
@@ -322,7 +322,7 @@ export function CheckClient({
               From{' '}
               <Link
                 href={'/worksheets/' + question.duplicateOf.worksheetId}
-                className="hover:text-fg"
+                className="text-accent hover:text-fg"
               >
                 {question.duplicateOf.worksheetTitle}
               </Link>

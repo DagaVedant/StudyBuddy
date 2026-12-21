@@ -64,8 +64,8 @@ export default function UploadClient({subjects, initialSample, sharedReads}: Pro
   const [questionCount, setQuestionCount] = useState('')
   const [dragging, setDragging] = useState(false)
 
-  let dropClass = 'card-sunk p-6 text-center'
-  if (dragging) dropClass = 'card-sunk p-6 text-center bg-accent/10'
+  let dropClass = 'card-sunk p-6 text-center transition-colors'
+  if (dragging) dropClass = dropClass + ' bg-accent/10'
   const [progress, setProgress] = useState<IngestProgress | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -536,7 +536,7 @@ export default function UploadClient({subjects, initialSample, sharedReads}: Pro
             className="mt-3 h-1.5 overflow-hidden rounded bg-wash-strong"
           >
             <div
-              className="h-full bg-accent"
+              className="h-full bg-accent transition-[width] duration-300"
               style={{width: pct + '%'}}
             />
           </div>

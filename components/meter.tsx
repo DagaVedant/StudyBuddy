@@ -1,5 +1,18 @@
 import {MIN_ATTEMPTS} from '@/lib/upload'
 
+const PERCENT = new Intl.NumberFormat(undefined, {
+  style: 'percent',
+  maximumFractionDigits: 0,
+})
+
+function fill(accuracy: number, ranked: boolean) {
+  if (!ranked) return 'bg-muted/40'
+  if (accuracy < 0.5) return 'bg-danger'
+  if (accuracy < 0.7) return 'bg-warning'
+  if (accuracy < 0.85) return 'bg-caution'
+  return 'bg-success'
+}
+
 export function Meter({
   accuracy,
   ranked = true,
@@ -13,13 +26,19 @@ export function Meter({
 }) {
   let pct = Math.round(accuracy * 100)
 
-  let height = 'h-2'
+  let height = 'h-1.5'
   if (thick) height = 'h-3'
 
   if (!ranked) {
     return (
-      <div aria-hidden={true} className={'w-full bg-wash ' + height}>
-        <div className="h-full bg-muted" style={{width: '100%'}} />
+      <div
+        aria-hidden={true}
+        className={'w-full overflow-hidden bg-fg/15 ' + height}
+      >
+        <div
+          className={'h-full ' + fill(accuracy, ranked)}
+          style={{width: '100%'}}
+        />
       </div>
     )
   }
@@ -33,10 +52,13 @@ export function Meter({
       aria-valuenow={pct}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-label={label + ': ' + pct + '% correct'}
-      className={'w-full bg-wash ' + height}
+      aria-label={label + ': ' + PERCENT.format(accuracy) + ' correct'}
+      className={'w-full overflow-hidden bg-fg/15 ' + height}
     >
-      <div className="h-full bg-fg" style={{width: width + '%'}} />
+      <div
+        className={'h-full ' + fill(accuracy, ranked)}
+        style={{width: width + '%'}}
+      />
     </div>
   )
 }
@@ -58,5 +80,9 @@ export function AccuracyLabel({
     )
   }
 
-  return <span className="text-sm font-medium tabular-nums">{Math.round(accuracy * 100)}%</span>
+  return (
+    <span className="text-sm font-medium tabular-nums">
+      {PERCENT.format(accuracy)}
+    </span>
+  )
 }

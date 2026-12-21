@@ -209,9 +209,9 @@ export function TopicSorter({
           {label}
         </button>
         <p className="hint">
-          The matching runs here rather than on our servers. The first run downloads a
-          23MB sorting model, which your browser then keeps. Safe to leave: it picks up
-          where it stopped.
+          Your browser turns each question into numbers and the server picks its
+          topic. The first run downloads a 23MB model, which your browser then keeps.
+          Safe to leave: it picks up where it stopped.
         </p>
       </div>
     )

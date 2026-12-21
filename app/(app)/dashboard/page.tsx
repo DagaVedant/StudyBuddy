@@ -28,6 +28,8 @@ const WHEN = new Intl.DateTimeFormat(undefined, {
   year: 'numeric',
 })
 
+const CALENDAR_WEEKS = 17
+
 function Verdict({
   dueNow,
   weakest,
@@ -116,7 +118,7 @@ export default async function DashboardPage() {
     getOverview(db, userId), getTopicStats(db, userId),
     getRecentWorksheets(db, userId, 3), getDistractorPatterns(db, userId),
     countExportableQuestions(db, userId), getStudyStreak(db, userId),
-    getStudyCalendar(db, userId),
+    getStudyCalendar(db, userId, CALENDAR_WEEKS * 7),
     listUntaggedWorksheets(db, userId), canSortTopicsHere(db, userId),
   ])
 
@@ -142,7 +144,7 @@ export default async function DashboardPage() {
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
         <div className="max-w-2xl">
           <p className="eyebrow">Dashboard</p>
-          <h1 className="mt-2 whitespace-nowrap text-3xl leading-tight sm:text-4xl">
+          <h1 className="mt-2 whitespace-nowrap font-display text-3xl leading-tight tracking-tight sm:text-5xl">
             <Verdict
               dueNow={overview.dueNow}
               weakest={weakest[0]}
@@ -156,7 +158,7 @@ export default async function DashboardPage() {
           </Link>
           <Link
             href="/upload#add-heading"
-            className="hint text-center hover:text-fg"
+            className="hint text-center text-accent hover:text-fg"
           >
             or upload your own
           </Link>
@@ -326,7 +328,7 @@ export default async function DashboardPage() {
           </p>
           {hasData && (
             <div className="mt-3">
-              <StudyCalendar days={calendar} streak={streak} weeks={17} />
+              <StudyCalendar days={calendar} streak={streak} weeks={CALENDAR_WEEKS} />
             </div>
           )}
         </MarginNote>

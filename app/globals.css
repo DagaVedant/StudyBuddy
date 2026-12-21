@@ -2,30 +2,26 @@
 
 :root {
   color-scheme: light;
+  --bg: oklch(100% 0 0);
+  --fg: oklch(21% 0.014 62);
+  --muted: oklch(43% 0.016 62);
+  --surface: oklch(100% 0 0);
+  --wash: oklch(96% 0.014 240);
+  --wash-strong: oklch(84.5% 0.025 78);
+  --accent: oklch(42% 0.155 258);
 
-  --bg: #ffffff;
-  --fg: #1a1a1a;
-  --muted: #5c5c5c;
-  --surface: #ffffff;
-  --wash: #f2f2f2;
-  --wash-strong: #e3e3e3;
+  --danger: oklch(48% 0.2 27);
+  --success: oklch(45% 0.125 152);
+  --warning: oklch(56% 0.155 55);
+  --caution: oklch(54% 0.125 88);
+  --marker: oklch(91% 0.165 103);
+  --tint-lavender: oklch(92% 0.032 250);
+  --tint-butter: oklch(93% 0.055 98);
+  --rule: oklch(66% 0.035 240);
+  --rule-heavy: oklch(30% 0.016 64);
 
-  --accent: #1a4d8f;
-
-  --danger: #a11212;
-  --success: #256029;
-  --warning: #8a5a00;
-  --caution: #7a6100;
-
-  --marker: #ffef9f;
-
-  --tint-lavender: #eeeeee;
-  --tint-butter: #f4f4f4;
-  --rule: #cccccc;
-  --rule-heavy: #666666;
-
-  --radius: 0;
-  --radius-lg: 0;
+  --radius: 3px;
+  --radius-lg: 4px;
 }
 
 @theme inline {
@@ -45,10 +41,11 @@
   --color-rule-heavy: var(--rule-heavy);
   --color-tint-lavender: var(--tint-lavender);
   --color-tint-butter: var(--tint-butter);
-
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-mono: ui-monospace, "Courier New", Courier, monospace;
+  --font-sans: var(--font-work-sans), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-fugaz-one), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-space-mono), ui-monospace, SFMono-Regular, Menlo,
+    Consolas, monospace;
 
   --radius-sm: var(--radius);
   --radius-lg: var(--radius-lg);
@@ -58,40 +55,43 @@
 
 @layer base {
   body {
-    background: var(--bg);
+    background: var(--bg) url('/paper.png') no-repeat top center / cover fixed;
     color: var(--fg);
     font-family: var(--font-sans);
-  }
-
-  a {
-    color: var(--accent);
+    -webkit-font-smoothing: antialiased;
   }
 }
 
 @layer components {
   .eyebrow {
-    @apply text-sm font-bold text-muted;
+    @apply font-mono text-[0.6875rem] font-normal uppercase tracking-[0.16em] text-muted;
+    word-spacing: 0.28em;
   }
 
   .field {
-    @apply min-h-11 w-full bg-surface px-2 py-2 text-fg;
+    @apply min-h-11 w-full bg-wash px-3 py-2.5 text-fg outline-none
+      placeholder:text-muted;
 
-    border: 1px solid var(--rule-heavy);
-    border-radius: 0;
+    border-radius: var(--radius);
+    transition: background-color 150ms ease-out, box-shadow 150ms ease-out;
+  }
+
+  .field:hover {
+    background: var(--wash-strong);
   }
 
   .field:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 1px;
+    background: var(--surface);
+    box-shadow: 0 0 0 2px var(--accent);
   }
 
   .btn {
     @apply inline-flex min-h-11 w-full items-center justify-center px-4 py-2
-      focus-visible:outline-2 focus-visible:outline-offset-2
+      font-medium transition-[background-color,color,border-color,box-shadow,translate]
+      duration-150 focus-visible:outline-2 focus-visible:outline-offset-2
       focus-visible:outline-accent disabled:opacity-60;
 
-    border: 1px solid var(--rule-heavy);
-    border-radius: 0;
+    border-radius: var(--radius);
   }
 
   .inset-safe-top {
@@ -111,38 +111,56 @@
     color: var(--bg);
   }
 
+  .btn-primary:hover {
+    background: color-mix(in oklch, var(--fg) 88%, transparent);
+  }
+
   .btn-secondary {
-    background: var(--wash);
-    color: var(--fg);
+    @apply bg-wash text-fg;
+  }
+
+  .btn-secondary:hover {
+    background: var(--wash-strong);
   }
 
   .btn-danger {
-    background: var(--danger);
-    color: #ffffff;
+    @apply bg-danger text-white;
+  }
+
+  .btn-danger:hover {
+    background: color-mix(in oklch, var(--danger) 88%, black);
   }
 
   .label {
-    @apply mb-1 block text-sm font-bold text-fg;
+    @apply mb-1.5 block text-sm font-medium text-fg;
   }
 
   .hint {
-    @apply mt-1 text-sm text-muted;
+    @apply mt-1.5 text-sm text-muted;
   }
 
   .card {
     position: relative;
     border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
     background: var(--surface);
   }
 
   .card-sunk {
     border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
     background: var(--wash);
   }
 
   .marked {
     padding-inline: 0.15em;
-    background: var(--marker);
+    color: var(--fg);
+    background-image: linear-gradient(
+      to top,
+      var(--marker) 0.62em,
+      transparent 0.62em
+    );
+    background-repeat: no-repeat;
   }
 }
 

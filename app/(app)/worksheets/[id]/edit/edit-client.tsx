@@ -536,7 +536,7 @@ function PageCanvas({
   let canvasClass = 'card relative select-none overflow-hidden touch-manipulation'
   if (drawing) {
     canvasClass =
-      'card relative select-none overflow-hidden touch-none outline outline-2 outline-accent'
+      'card relative select-none overflow-hidden touch-none ring-2 ring-accent'
   }
 
   const imageRef = useRef<HTMLImageElement>(null)

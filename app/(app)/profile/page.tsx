@@ -70,7 +70,7 @@ export default async function ProfilePage() {
               </button>
             </form>
 
-            <Link href="/settings" className="hint">
+            <Link href="/settings" className="hint text-accent hover:text-fg">
               Delete account
             </Link>
           </div>
