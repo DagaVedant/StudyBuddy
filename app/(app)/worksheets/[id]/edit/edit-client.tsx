@@ -608,7 +608,7 @@ function PageCanvas({
   return (
     <section
       aria-labelledby="page-heading"
-      className="min-w-0 lg:sticky lg:top-20 lg:self-start"
+      className="min-w-0 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto"
     >
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 id="page-heading" className="truncate text-sm font-medium">

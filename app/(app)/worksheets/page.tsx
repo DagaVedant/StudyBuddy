@@ -178,7 +178,7 @@ export default async function WorksheetsPage({
         </Link>
       </PageHead>
 
-      <form method="get" role="search" className="mb-6 mt-4 flex gap-2">
+      <form method="get" role="search" className="mb-6 mt-4 flex flex-col gap-2 sm:flex-row">
         <label className="sr-only" htmlFor="worksheet-search">
           Search your worksheets by title
         </label>
@@ -292,11 +292,11 @@ export default async function WorksheetsPage({
                     </a>
                   )}
 
-                  <div className="mt-3 flex items-center justify-between gap-2 pt-3">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-3">
                     <span className={'text-xs font-medium ' + statusStyle}>
                       {statusLabel}
                     </span>
-                    <div className="flex items-center gap-3">
+                    <div className="ml-auto flex items-center gap-3">
                       <Link
                         href={href}
                         className="text-sm text-accent"
