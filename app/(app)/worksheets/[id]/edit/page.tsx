@@ -13,7 +13,7 @@ import {pathBySlug} from '@/lib/taxonomy'
 
 import EditClient, {type EditablePage, type EditableQuestion} from './edit-client'
 
-export const metadata = {title: 'Edit Questions · StudyBuddy'}
+export const metadata = {title: 'Edit questions · StudyBuddy'}
 
 async function leafTopics(): Promise<TopicChoice[]> {
   const paths = pathBySlug()
@@ -194,19 +194,16 @@ export default async function EditPage({
   if (worksheet.expectedQuestionCount) expectedQuestionCount = worksheet.expectedQuestionCount
 
   let heading = 'Add your questions'
-  let intro =
-    'Drag a box around each question on the page. The text fills in automatically from what we could read. Fix anything that came out wrong. Nothing counts toward your stats until you confirm.'
+  let intro = 'Drag a box around each question on the page, then fix any text that came out wrong.'
 
   if (initialQuestions.length > 0) {
-    heading = 'Edit what we found'
-
-    intro =
-      'We pulled questions off the page automatically. Compare them against the original. Fix anything that came out wrong, and drag a box on the page if one was missed. Nothing counts toward your stats until you confirm.'
+    heading = 'Edit questions'
+    intro = 'Compare these with the page and fix anything that came out wrong.'
   }
 
   return (
     <main className="w-full px-4 py-8 sm:px-6">
-      <nav aria-label="Breadcrumb" className="mb-4 text-sm">
+      <nav aria-label="Breadcrumb" className="mb-4 text-sm max-md:hidden">
         <Link
           href="/dashboard"
           className="btn-compact text-muted hover:text-fg"
@@ -215,7 +212,7 @@ export default async function EditPage({
         </Link>
       </nav>
 
-      <h1 className="text-balance font-display text-3xl leading-tight">
+      <h1 className="text-balance font-semibold tracking-tight text-3xl leading-tight">
         <WrittenWords text={heading} delay={300} />
       </h1>
       <p className="hint mb-6 text-pretty">{intro}</p>

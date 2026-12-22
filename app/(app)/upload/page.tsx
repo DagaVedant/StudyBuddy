@@ -12,7 +12,7 @@ import {findSample} from '@/lib/upload'
 
 import UploadClient, {type SubjectGroup} from './upload-client'
 
-export const metadata = {title: 'Upload a Worksheet · StudyBuddy'}
+export const metadata = {title: 'Upload a worksheet · StudyBuddy'}
 
 type Props = {
   searchParams: Promise<{sample?: string}>
@@ -55,14 +55,12 @@ export default async function UploadPage({searchParams}: Props) {
   const noReader = resolved.executor === 'none'
 
   let noReaderLine =
-    'Your free trial is used up, so anything you upload now will not be read for you: ' +
-    'you can still add its questions by hand. To have them read again, connect your ' +
-    'own AI provider in'
+    "Your free trial is used up, so you'll type in the questions yourself. To have " +
+    'worksheets read for you again, add an API key in'
   if (resolved.tier === 'trial') {
     noReaderLine =
-      'Nothing is set up to read worksheets on this deployment right now, so anything ' +
-      'you upload will not be read for you: you can still add its questions by hand. ' +
-      'To have them read, connect your own AI provider in'
+      "Worksheets can't be read automatically right now, so you'll type in the " +
+      'questions yourself. To have them read for you, add an API key in'
   }
 
   const startingSample = findSample(sample)
@@ -72,7 +70,7 @@ export default async function UploadPage({searchParams}: Props) {
 
   return (
     <main className="mx-auto w-full max-w-2xl px-6 py-10">
-      <nav aria-label="Breadcrumb" className="mb-6 text-sm">
+      <nav aria-label="Breadcrumb" className="mb-6 text-sm max-md:hidden">
         <Link
           href="/dashboard"
           className="btn-compact text-muted hover:text-fg"

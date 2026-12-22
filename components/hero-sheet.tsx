@@ -187,7 +187,7 @@ export function HeroSheet({startAfter}: {startAfter: number}) {
     <div className={styles.stage}>
       <div className={styles.pages}>
         <div aria-hidden={!turned}>
-          <WorksheetSheet title="What it recorded" meta="5 questions">
+          <WorksheetSheet title="Your topics" meta="5 questions">
             <ul>{recordRows(turned)}</ul>
           </WorksheetSheet>
         </div>
@@ -207,7 +207,7 @@ export function HeroSheet({startAfter}: {startAfter: number}) {
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6">
         <p className="text-sm text-muted">
-          Example: the first five questions of a sample worksheet
+          Example worksheet
         </p>
         <button
           type="button"

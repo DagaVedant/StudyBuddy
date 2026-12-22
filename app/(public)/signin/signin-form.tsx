@@ -28,8 +28,6 @@ export default function SignInForm() {
 
   return (
     <FormSheet title="Sign in">
-      <p className="hint">Pick up where you left off</p>
-
       {message && (
         <p role="alert" className="mt-6 rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">
           {message}
@@ -68,7 +66,7 @@ export default function SignInForm() {
         </div>
 
         <button type="submit" className="btn btn-primary" disabled={pending}>
-          {pending ? 'Signing in…' : 'Sign in'}
+          {pending ? 'Signing in...' : 'Sign in'}
         </button>
       </form>
 

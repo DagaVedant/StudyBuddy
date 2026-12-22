@@ -5,22 +5,13 @@ import {type OperatorUsage} from '@/lib/ai/usage'
 export function UsageNotice({usage, samplesHref}: {usage: OperatorUsage; samplesHref: string}) {
   if (usage.level === 'ok') return null
 
-  let lead = 'Busy day. '
-  let body =
-    'The free model that reads worksheets allows ' +
-    usage.cap +
-    ' reads a day and ' +
-    usage.calls +
-    ' are used, so it may run out before midnight UTC. If a worksheet comes back unread, ' +
-    'that is the limit, not the app.'
+  let lead = 'Free reads are almost used up for today. '
+  let body = "A new upload might not be read automatically."
 
   if (usage.level === 'exhausted') {
     lead = 'Free reads are used up for today. '
     body =
-      'The free model that reads worksheets allows ' +
-      usage.cap +
-      ' reads a day and they are gone until midnight UTC. Anything uploaded now waits ' +
-      'for you to add its questions by hand.'
+      "If you upload a worksheet now, you'll have to type in its questions."
   }
 
   return (
@@ -34,7 +25,7 @@ export function UsageNotice({usage, samplesHref}: {usage: OperatorUsage; samples
         <Link href={samplesHref} className="underline">
           sample worksheets
         </Link>{' '}
-        cost no reads and always work.
+        still work.
       </p>
     </div>
   )

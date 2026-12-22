@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises'
 import {join} from 'node:path'
 
 export const alt =
-  'StudyBuddy: turn the worksheets you have already done into a record of what you actually know.'
+  'StudyBuddy: turn finished worksheets into a record of what you know'
 
 export const size = {width: 1200, height: 630}
 
@@ -33,7 +33,7 @@ const MARK = '<svg xmlns="http://www.w3.org/2000/svg" width="46" height="46" vie
 const markSrc = `data:image/svg+xml;base64,${Buffer.from(MARK).toString('base64')}`
 
 const BLURB =
-  'Turn the worksheets you have already done into a record of what you actually know.'
+  'Turn finished worksheets into a record of what you know'
 
 export default async function Image() {
   const [archivo, geist] = await Promise.all([

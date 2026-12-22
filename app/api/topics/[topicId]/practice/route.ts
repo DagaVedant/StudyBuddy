@@ -19,7 +19,7 @@ const bodySchema = z.object({
 })
 
 const NO_MODEL =
-  'The model that writes these could not take this on right now. Try again shortly.'
+  "Couldn't write that. Try again in a few minutes."
 
 const NOT_SET_UP =
   'Nothing is set up to write practice for this account. Connect your own AI provider in settings.'
@@ -110,13 +110,13 @@ async function postTopicidPractice(request: Request, {params}: {params: Promise<
 
     if (error instanceof ProviderRefused) {
       return NextResponse.json(
-        {error: 'The model declined to write practice for this topic.'},
+        {error: "The AI wouldn't write practice for this topic."},
         {status: 422},
       )
     }
 
     return NextResponse.json(
-      {error: 'Could not write practice questions. Try again.'},
+      {error: "Couldn't write practice questions. Try again."},
       {status: 502},
     )
   }

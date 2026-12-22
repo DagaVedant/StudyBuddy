@@ -20,7 +20,7 @@ export function FormSheet({
       </Link>
 
       <div className="card p-6 sm:p-8">
-        <h1 className="font-display text-3xl leading-tight">
+        <h1 className="font-semibold tracking-tight text-3xl leading-tight">
           <WrittenWords text={title} delay={300} />
         </h1>
         {children}

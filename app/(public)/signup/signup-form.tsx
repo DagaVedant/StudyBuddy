@@ -14,8 +14,7 @@ export default function SignUpForm({inviteRequired}: {inviteRequired: boolean}) 
   return (
     <FormSheet title="Create an account">
       <p className="hint">
-        You start with {TRIAL_WORKSHEET_LIMIT} worksheets of free AI processing,
-        no card and no setup.
+        AI reads your first {TRIAL_WORKSHEET_LIMIT} worksheets for free
       </p>
 
       {state.error && (
@@ -73,7 +72,7 @@ export default function SignUpForm({inviteRequired}: {inviteRequired: boolean}) 
             Date of birth
           </label>
           <input id="dob" name="dob" type="date" required className="field" />
-          <p className="hint">StudyBuddy is for people {MIN_AGE_YEARS} and older.</p>
+          <p className="hint">You have to be {MIN_AGE_YEARS} or older</p>
         </div>
 
         {inviteRequired && (
@@ -90,12 +89,12 @@ export default function SignUpForm({inviteRequired}: {inviteRequired: boolean}) 
               required
               className="field"
             />
-            <p className="hint">Sign-ups are invite-only just now.</p>
+            <p className="hint">You need an invite to sign up</p>
           </div>
         )}
 
         <button type="submit" className="btn btn-primary" disabled={pending}>
-          {pending ? 'Creating account…' : 'Create account'}
+          {pending ? 'Creating account...' : 'Create account'}
         </button>
       </form>
 

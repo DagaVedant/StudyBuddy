@@ -9,7 +9,7 @@ export default function TermsPage() {
 
   return (
     <main className="mx-auto w-full max-w-2xl px-6 py-12">
-      <h1 className="text-balance font-display text-3xl leading-tight">Terms of use</h1>
+      <h1 className="text-balance font-semibold tracking-tight text-3xl leading-tight">Terms of use</h1>
       <p className="hint mb-8">Last updated {POLICY_UPDATED}.</p>
 
       <section className="space-y-3 text-pretty text-sm leading-6">

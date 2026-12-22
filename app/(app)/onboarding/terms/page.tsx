@@ -44,7 +44,7 @@ export default function TermsGatePage() {
       window.location.assign('/dashboard')
     } catch {
       setError(
-        'That was saved, but your session did not refresh. Sign out and back in to continue.',
+        'That was saved. Sign out and back in to continue.',
       )
       setPending(false)
     }
@@ -54,20 +54,18 @@ export default function TermsGatePage() {
 
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-6 py-12">
-      <h1 className="font-display text-3xl leading-tight">
+      <h1 className="font-semibold tracking-tight text-3xl leading-tight">
         <WrittenWords text="Before you continue" delay={300} />
       </h1>
       <p className="hint">
-        StudyBuddy runs on a few rules, including only uploading worksheets
-        you own or have the right to use. Read the{' '}
+        Read the{' '}
         <Link href="/terms" className="text-accent">
           terms
         </Link>{' '}
         and the{' '}
         <Link href="/privacy" className="text-accent">
           privacy page
-        </Link>{' '}
-        before you agree to them.
+        </Link>
       </p>
 
       {error && (
@@ -103,7 +101,7 @@ export default function TermsGatePage() {
           className="btn btn-primary"
           disabled={pending || !checked}
         >
-          {pending ? 'Saving…' : 'Continue'}
+          {pending ? 'Saving...' : 'Continue'}
         </button>
       </form>
     </main>

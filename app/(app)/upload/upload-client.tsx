@@ -126,7 +126,7 @@ export default function UploadClient({
           refused +
           ' ' +
           noun +
-          '. Only PDFs are read. If you have photos of a worksheet, scan them to a PDF first.',
+          '. Upload a PDF. If you have photos, scan them to a PDF first.',
       )
     }
 
@@ -164,7 +164,7 @@ export default function UploadClient({
       setPageTo(String(sample.pages))
       setQuestionCount(String(sample.questions))
     } catch {
-      setError('Could not load that sample worksheet. Try again.')
+      setError("Couldn't load that sample. Try again.")
     } finally {
       setLoadingSample(null)
     }
@@ -196,15 +196,15 @@ export default function UploadClient({
     worksheetRef.current = null
 
     if (!started) {
-      setNotice('Upload cancelled.')
+      setNotice('Upload cancelled')
       return
     }
 
-    setNotice('Upload cancelled. Removing what had already gone up…')
+    setNotice('Cancelling...')
 
     fetch('/api/worksheets/' + started, {method: 'DELETE'})
-      .then(() => setNotice('Upload cancelled. Nothing was kept.'))
-      .catch(() => setNotice('Upload cancelled.'))
+      .then(() => setNotice('Upload cancelled'))
+      .catch(() => setNotice('Upload cancelled'))
   }
 
   const start = useCallback(async () => {
@@ -282,13 +282,9 @@ export default function UploadClient({
 
   const pct = progress ? Math.round((progress.completed / Math.max(progress.total, 1)) * 100) : 0
 
-  let readerLine = 'Your own worksheet is read by the shared free model, which has a daily limit.'
-  if (noReader) {
-    readerLine =
-      'Reading is not available right now. You can still add its questions by hand after uploading.'
-  } else if (ownProvider) {
-    readerLine = 'Your own worksheet is sent to the AI provider you connected in settings.'
-  }
+  let readerLine = 'Read by a free AI model with a daily limit'
+  if (noReader) readerLine = ''
+  else if (ownProvider) readerLine = 'Read with your API key'
 
   const sampleCards = []
   for (const sample of SAMPLE_WORKSHEETS) {
@@ -316,9 +312,7 @@ export default function UploadClient({
           Start with a sample
         </h2>
         <p className="hint text-pretty">
-          These are already read, so they cost nothing and finish in under a minute. Pick one
-          and it starts.
-          {loadingSample !== null && ' Loading...'}
+          {loadingSample !== null ? 'Loading...' : "Free, and doesn't use your trial"}
         </p>
         <ul className="mt-4 grid gap-3 sm:grid-cols-3">{sampleCards}</ul>
       </section>
@@ -340,9 +334,7 @@ export default function UploadClient({
         <h2 id="add-heading" className="text-pretty font-medium">
           Or upload your own PDF
         </h2>
-        <p className="hint text-pretty">
-          {readerLine}
-        </p>
+        {readerLine !== '' && <p className="hint text-pretty">{readerLine}</p>}
         <div className="mx-auto mt-4 flex max-w-xs flex-col gap-2">
           <div className="sm:flex-1">
             <input
@@ -369,16 +361,16 @@ export default function UploadClient({
 
       {files.length > 0 && (
         <section aria-labelledby="selected-heading">
-          <h2 id="selected-heading" className="text-sm font-medium">
+          <h2 id="selected-heading" className="font-medium">
             Selected files
           </h2>
-          <ul className="mt-2 divide-y divide-fg/20">
+          <ul className="mt-2">
             {files.map((file, index) => (
               <li
                 key={file.name + '-' + index}
                 className="flex items-center gap-3 py-2"
               >
-                <span className="min-w-0 flex-1 truncate text-sm" title={file.name}>
+                <span className="min-w-0 flex-1 truncate" title={file.name}>
                   {file.name}
                 </span>
                 <span className="shrink-0 text-sm tabular-nums text-muted">
@@ -410,7 +402,7 @@ export default function UploadClient({
             type="text"
             autoComplete="off"
             spellCheck={false}
-            placeholder="Unit 4 Practice: Triangles…"
+            placeholder="Unit 4 triangles"
             className="field"
             disabled={busy}
             value={title}
@@ -484,9 +476,9 @@ export default function UploadClient({
           </div>
         </fieldset>
 
-        <div className="rounded-2xl bg-tint-butter p-4">
+        <div>
           <label className="label" htmlFor={countId}>
-            Questions
+            Number of questions
           </label>
           <input
             id={countId}
@@ -528,12 +520,12 @@ export default function UploadClient({
 
       {progress && (
         <section aria-labelledby="progress-heading">
-          <div className="flex items-baseline justify-between gap-3 border-b border-fg/20 pb-2">
-            <h2 id="progress-heading" className="text-sm font-medium">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 id="progress-heading" className="font-medium">
               {STAGE_LABEL[progress.stage]}
             </h2>
             <span className="text-sm tabular-nums text-muted">
-              {progress.completed} / {progress.total}
+              {progress.completed} of {progress.total}
             </span>
           </div>
 
@@ -552,7 +544,7 @@ export default function UploadClient({
           </div>
 
           <p aria-live="polite" className="hint">
-            {progress.detail}…
+            {progress.detail}...
           </p>
         </section>
       )}
@@ -564,7 +556,7 @@ export default function UploadClient({
           disabled={files.length === 0 || busy || pending !== null}
           onClick={start}
         >
-          {busy ? 'Working…' : 'Start processing'}
+          {busy ? 'Working...' : 'Start processing'}
         </button>
 
         {busy && (

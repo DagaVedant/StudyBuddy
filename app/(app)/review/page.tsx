@@ -62,30 +62,25 @@ export default async function ReviewPage({
   let topicName = null
   if (topic) topicName = topic.name
 
-  let hint = 'Try to answer before revealing'
-  if (waiting > queue.length) {
-    hint = queue.length + ' of ' + waiting + ' in this sitting. ' + hint + '.'
-  }
-
   return (
-    <main className="mx-auto w-full max-w-3xl px-6 py-10">
+    <main className="mx-auto w-full max-w-3xl px-6 py-10 max-md:py-4">
       <PageHead title={heading} />
 
       {topic && (
         <p className="hint text-pretty">
-          Only questions filed under this topic.{' '}
           <Link href="/review" className="text-accent">
-            Review everything due instead
+            Review all topics
           </Link>
-          .
         </p>
       )}
 
-      {queue.length > 0 && (
-        <p className="hint mb-6 text-pretty tabular-nums">{hint}</p>
+      {waiting > queue.length && (
+        <p className="hint tabular-nums">First {queue.length} of {waiting}</p>
       )}
 
-      <ReviewSession key={topicId || 'all'} items={queue} topicName={topicName} />
+      <div className="mt-6 max-md:mt-4">
+        <ReviewSession key={topicId || 'all'} items={queue} topicName={topicName} />
+      </div>
     </main>
   )
 }

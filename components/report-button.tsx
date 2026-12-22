@@ -37,13 +37,13 @@ export function ReportButton({
       })
 
       if (!response.ok) {
-        let problem = 'That did not send.'
+        let problem = "That didn't send. Try again."
 
         try {
           const body = (await response.json()) as {error?: string}
           if (body.error) problem = body.error
         } catch {
-          problem = 'That did not send.'
+          problem = "That didn't send. Try again."
         }
 
         throw new Error(problem)
@@ -61,7 +61,7 @@ export function ReportButton({
   if (sent) {
     return (
       <p aria-live="polite" className="hint">
-        Thanks. That is on the list to look at.
+        Report sent
       </p>
     )
   }
@@ -70,7 +70,7 @@ export function ReportButton({
     return (
       <button
         type="button"
-        className="text-xs text-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="btn-compact text-sm text-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         onClick={() => setOpen(true)}
       >
         {label}
@@ -79,7 +79,7 @@ export function ReportButton({
   }
 
   let sendText = 'Send report'
-  if (sending) sendText = 'Sending…'
+  if (sending) sendText = 'Sending...'
 
   return (
     <div className="space-y-2">
@@ -92,7 +92,7 @@ export function ReportButton({
           placeholder={placeholder}
           onChange={(event) => setMessage(event.target.value)}
           maxLength={2000}
-          className="w-full rounded-xl bg-transparent px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="field resize-y"
         />
       </label>
 

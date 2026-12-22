@@ -33,7 +33,7 @@ export function GenerateLessonButton({topicId}: {topicId: string}) {
         const body = await readBody(response)
 
         let message = body.error
-        if (!message) message = 'Could not generate that lesson. Try again.'
+        if (!message) message = "Couldn't write the lesson. Try again."
         throw new Error(message)
       }
 
@@ -46,9 +46,9 @@ export function GenerateLessonButton({topicId}: {topicId: string}) {
   }
 
   let buttonText = 'Generate lesson overview'
-  if (busy) buttonText = 'Writing…'
+  if (busy) buttonText = 'Writing...'
 
-  let hint = 'Written by a model, from questions in this topic. Takes a moment.'
+  let hint = 'Written by AI from your questions'
   if (error) hint = error
 
   return (
@@ -59,7 +59,7 @@ export function GenerateLessonButton({topicId}: {topicId: string}) {
         onClick={() => {
           generate()
         }}
-        className="card px-3 py-1.5 text-sm hover:border-accent hover:bg-accent/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+        className="btn btn-secondary sm:w-auto"
       >
         {buttonText}
       </button>

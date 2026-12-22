@@ -17,18 +17,14 @@ export default async function ResetPasswordPage({params}: Params) {
 
   return (
     <FormSheet title="Set a new password">
-
       {target ? (
         <>
-          <p className="hint text-pretty">
-            This link works once. Pick something you have not used elsewhere.
-          </p>
           <ResetForm token={token} />
         </>
       ) : (
         <>
           <p className="hint text-pretty">
-            That link has expired or has already been used. Links last an hour.
+            This link has expired or was already used
           </p>
           <Link href="/forgot" className="btn btn-primary mt-6">
             Send me another

@@ -103,7 +103,7 @@ export async function POST(request: Request) {
 
   let message = undefined
   if (!verified) {
-    message = 'Saved, but ' + input.provider + ' could not be reached to check it.'
+    message = 'Saved, but ' + input.provider + " couldn't be reached to check it."
   }
 
   return NextResponse.json({ok: true, last4: sealed.last4, verified, message})

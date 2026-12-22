@@ -10,6 +10,7 @@ import {
   readMarkupDraft,
   writeMarkupDraft,
 } from '@/lib/client/http'
+import {useTopInView} from '@/lib/client/top-in-view'
 import {reflowText} from '@/lib/questions/shape'
 
 export type Outcome = 'correct' | 'unsure' | 'wrong'
@@ -28,14 +29,14 @@ type Props = {
   questions: MarkableQuestion[]
 }
 
-const OUTCOMES: {value: Outcome; label: string; hint: string; key: string}[] = [
-  {value: 'correct', label: 'Got it', hint: 'Right, and I knew it', key: '1'},
-  {value: 'unsure', label: 'Unsure', hint: 'Right, but I guessed', key: '2'},
-  {value: 'wrong', label: 'Missed it', hint: 'Wrong answer', key: '3'},
+const OUTCOMES: {value: Outcome; label: string; key: string}[] = [
+  {value: 'correct', label: 'Got it', key: '1'},
+  {value: 'unsure', label: 'Unsure', key: '2'},
+  {value: 'wrong', label: 'Missed it', key: '3'},
 ]
 
 const CHOICE_BASE =
-  'flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm touch-manipulation has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent '
+  'flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 touch-manipulation has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent '
 
 function choiceClass(active: boolean) {
   if (active) return CHOICE_BASE + 'border-accent bg-accent/10'
@@ -89,6 +90,7 @@ export default function MarkupClient({worksheetId, questions}: Props) {
   }, [marked, submitting])
 
   const currentQuestion = questions[cursor]
+  const top = useTopInView(currentQuestion.id)
 
   let previousQuestion = null
   let previousOutcome = null
@@ -176,7 +178,7 @@ export default function MarkupClient({worksheetId, questions}: Props) {
       const body = (await response.json()) as {next?: string; error?: string}
 
       if (!response.ok && response.status !== 409) {
-        let message = 'Could not save'
+        let message = "Couldn't save that"
         if (body.error) message = body.error
 
         throw new Error(message)
@@ -193,7 +195,7 @@ export default function MarkupClient({worksheetId, questions}: Props) {
       setError(
         cause instanceof Error
           ? cause.message + '. Your marks are still here. Try again.'
-          : 'Could not save your marks. Try again.',
+          : "Couldn't save your marks. Try again.",
       )
     }
   }
@@ -201,22 +203,19 @@ export default function MarkupClient({worksheetId, questions}: Props) {
   if (phase === 'answers') {
     return (
       <div className="space-y-6">
-        <div className="border-b border-fg/20 pb-3">
-          <h2 className="text-sm font-medium">
+        <div>
+          <h2 className="font-medium">
             What did you put on the{' '}
             <span className="tabular-nums">{unresolved.length}</span> you missed
             or guessed?
           </h2>
-          <p className="hint">
-            Optional, but it lets the explanation address your actual mistake
-            instead of just re-solving the problem.
-          </p>
+          <p className="hint">Optional. It makes the explanations more specific.</p>
         </div>
 
-        <ul className="divide-y divide-fg/20">
+        <ul className="space-y-8">
           {unresolved.map((question) => (
-            <li key={question.id} className="py-4 first:pt-0">
-              <p className="text-sm">
+            <li key={question.id}>
+              <p>
                 <span className="tabular-nums text-muted">{question.ordinal}. </span>
                 <span className="whitespace-pre-line">
                   {reflowText(question.promptText)}
@@ -297,7 +296,7 @@ export default function MarkupClient({worksheetId, questions}: Props) {
             disabled={submitting}
             onClick={() => void submit()}
           >
-            {submitting ? 'Saving…' : 'Save and finish'}
+            {submitting ? 'Saving...' : 'Save and finish'}
           </button>
           <button
             type="button"
@@ -312,16 +311,19 @@ export default function MarkupClient({worksheetId, questions}: Props) {
     )
   }
 
+  let cardClass = 'card p-5 max-md:flex max-md:[@media(height>=40rem)]:min-h-96 max-md:flex-col sm:p-6'
+  if (cursor === 0) cardClass += ' max-md:[@media(height>=40rem)]:pb-20'
+
   return (
-    <div className="space-y-6">
+    <div ref={top} className="space-y-6">
       <div className="inset-safe-top -mx-6 bg-bg px-6 py-3">
         <div className="flex items-baseline justify-between gap-3">
           <p className="text-sm font-medium">
             <span className="tabular-nums">{marked}</span> of{' '}
             <span className="tabular-nums">{questions.length}</span> marked
           </p>
-          <p className="hidden text-xs text-muted sm:block">
-            Keys <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> to mark quickly
+          <p className="hidden text-sm text-muted sm:block">
+            Keys <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>
           </p>
         </div>
         <div
@@ -360,11 +362,11 @@ export default function MarkupClient({worksheetId, questions}: Props) {
         </div>
       ) : (
         currentQuestion && (
-          <div className="card p-5 sm:p-6">
+          <div className={cardClass}>
             {previousQuestion && previousOutcome && (
               <p
                 key={previousQuestion.id + previousOutcome}
-                className="mb-5 flex items-center gap-2 border-b border-rule pb-4 text-sm text-muted"
+                className="mb-5 flex items-center gap-2 text-sm text-muted max-md:mb-4"
               >
                 <OutcomeMark
                   outcome={previousOutcome}
@@ -385,7 +387,7 @@ export default function MarkupClient({worksheetId, questions}: Props) {
               {reflowText(currentQuestion.promptText)}
             </p>
 
-            <fieldset className="mt-4">
+            <fieldset className="thumb-bar mt-4 max-md:-mx-4 max-md:mt-auto max-md:px-4 max-md:py-3">
               <legend className="sr-only">
                 Result for question {currentQuestion.ordinal}
               </legend>
@@ -394,13 +396,11 @@ export default function MarkupClient({worksheetId, questions}: Props) {
                   <button
                     key={outcome.value}
                     type="button"
-                    title={outcome.hint}
-                    className="flex min-h-11 flex-col items-center card px-2 py-3 text-center text-sm font-medium touch-manipulation hover:border-accent hover:bg-accent/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="flex min-h-11 flex-col items-center card px-2 py-3 text-center font-medium touch-manipulation hover:border-accent hover:bg-accent/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     onClick={() => mark(currentQuestion.id, outcome.value, cursor)}
                   >
                     <OutcomeMark outcome={outcome.value} className="mb-1 size-5" />
                     {outcome.label}
-                    <span className="text-xs font-normal text-muted">{outcome.hint}</span>
                   </button>
                 ))}
               </div>
@@ -409,7 +409,7 @@ export default function MarkupClient({worksheetId, questions}: Props) {
             {cursor > 0 && (
               <button
                 type="button"
-                className="btn-compact mt-4 text-sm text-muted hover:text-fg"
+                className="btn-compact mt-4 self-start text-sm text-muted hover:text-fg"
                 onClick={() => setCursor((index) => Math.max(0, index - 1))}
               >
                 Back
@@ -433,7 +433,7 @@ export default function MarkupClient({worksheetId, questions}: Props) {
           role="status"
           className="flex flex-wrap items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm"
         >
-          <span>Picked up where you left off on this device.</span>
+          <span>Your earlier marks are still here</span>
           <button
             type="button"
             className="btn-compact rounded px-1 text-sm text-muted hover:text-fg"
@@ -473,7 +473,7 @@ export default function MarkupClient({worksheetId, questions}: Props) {
               disabled={submitting}
               onClick={() => void submit()}
             >
-              {submitting ? 'Saving…' : 'Save and finish'}
+              {submitting ? 'Saving...' : 'Save and finish'}
             </button>
           )}
         </div>
@@ -550,13 +550,13 @@ export function CorrectionsClient({
       })
 
       if (!response.ok) {
-        let message = 'That change did not save.'
+        let message = "That change didn't save."
 
         try {
           const detail = (await response.json()) as {error?: string}
           if (detail.error) message = detail.error
         } catch {
-          message = 'That change did not save.'
+          message = "That change didn't save."
         }
 
         throw new Error(message)
@@ -582,14 +582,14 @@ export function CorrectionsClient({
         </p>
       )}
 
-      <ul className="divide-y divide-fg/20">
+      <ul className="space-y-8">
         {questions.map((question) => {
           const mark = marks[question.id]
           const wantsAnswer = mark.outcome === 'wrong' || mark.outcome === 'unsure'
 
           return (
-            <li key={question.id} className="py-4 first:pt-0">
-              <p className="text-sm text-pretty">
+            <li key={question.id}>
+              <p className="text-pretty">
                 <span className="text-muted tabular-nums">{question.ordinal}.</span>{' '}
                 {question.promptText}
               </p>
@@ -669,7 +669,7 @@ export function CorrectionsClient({
 
               {saved === question.id && (
                 <p role="status" className="hint">
-                  Saved.
+                  Saved
                 </p>
               )}
             </li>

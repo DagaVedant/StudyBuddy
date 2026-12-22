@@ -23,13 +23,13 @@ type AppliedResponse = {
 }
 
 const NO_PROVIDER =
-  'Sorting questions into topics is not available for this account right now.'
+  "Sorting isn't available right now"
 
 async function pending(worksheetId: string) {
   const response = await fetch('/api/worksheets/' + worksheetId + '/classify')
 
   if (!response.ok) {
-    throw new Error('Could not ask the server which questions still need a topic.')
+    throw new Error("Couldn't sort the questions. Try again.")
   }
 
   return (await response.json()) as PendingResponse
@@ -43,13 +43,13 @@ async function send(worksheetId: string, body: unknown) {
   })
 
   if (!response.ok) {
-    let problem = 'The server refused a batch of questions.'
+    let problem = "Couldn't sort the questions. Try again."
 
     try {
       const detail = (await response.json()) as {error?: string}
       if (detail.error) problem = detail.error
     } catch {
-      problem = 'The server refused a batch of questions.'
+      problem = "Couldn't sort the questions. Try again."
     }
 
     throw new Error(problem)
@@ -136,7 +136,7 @@ export function TopicSorter({
     if (sorted === 0) {
       setPhase('error')
       setMessage(
-        'None of these could be sorted just now. Nothing was changed, so you can try again.',
+        "Couldn't sort these right now. Try again.",
       )
       return
     }
@@ -164,7 +164,7 @@ export function TopicSorter({
   if (worksheets.length === 0) return null
 
   if (phase === 'done') {
-    let text = 'Everything here already has a topic.'
+    let text = 'Everything here already has a topic'
 
     if (sortedCount > 0) {
       let word = 'questions'
@@ -175,7 +175,7 @@ export function TopicSorter({
         sortedCount +
         ' ' +
         word +
-        ' into topics. Accuracy by topic will fill in from here.'
+        ' into topics'
     }
 
     return (
@@ -209,15 +209,13 @@ export function TopicSorter({
           {label}
         </button>
         <p className="hint">
-          Your browser turns each question into numbers and the server picks its
-          topic. The first run downloads a 23MB model, which your browser then keeps.
-          Safe to leave: it picks up where it stopped.
+          The first time downloads 23 MB
         </p>
       </div>
     )
   }
 
-  let text = 'Loading the sorting model in your browser. The first time takes a moment.'
+  let text = 'Getting ready.'
 
   if (phase === 'sorting') {
     let at = done + 1

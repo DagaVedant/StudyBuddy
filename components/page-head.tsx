@@ -21,18 +21,15 @@ export function PageHead({
   children?: React.ReactNode
 }) {
   return (
-    <>
-      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-        <div className="max-w-2xl">
-          <h1 className="text-balance font-display text-3xl font-normal leading-[1.1] sm:text-4xl">
-            <Written length={title.length} delay={300}>
-              {title}
-            </Written>
-          </h1>
-        </div>
-        {children && <div className="shrink-0">{children}</div>}
+    <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+      <div className="max-w-2xl">
+        <h1 className="text-balance text-3xl font-semibold leading-[1.1] tracking-tight sm:text-4xl">
+          <Written length={title.length} delay={300}>
+            {title}
+          </Written>
+        </h1>
       </div>
-      <div className="mt-6 border-b-2 border-rule-heavy" />
-    </>
+      {children && <div className="shrink-0">{children}</div>}
+    </div>
   )
 }

@@ -9,7 +9,7 @@ export default function DmcaPage() {
 
   return (
     <main className="mx-auto w-full max-w-2xl px-6 py-12">
-      <h1 className="text-balance font-display text-3xl leading-tight">
+      <h1 className="text-balance font-semibold tracking-tight text-3xl leading-tight">
         Copyright complaints
       </h1>
       <p className="hint mb-8">Last updated {POLICY_UPDATED}.</p>

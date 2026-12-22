@@ -107,7 +107,7 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   }
 
   if (inviteRequired() && !inviteAccepted(textField(formData, 'invite'))) {
-    return {error: 'That invite code is not right. Ask whoever sent you here.'}
+    return {error: "That invite code isn't right"}
   }
 
   let name = formData.get('name')
@@ -152,7 +152,7 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   return {message: SIGNUP_DONE}
 }
 
-const SIGNIN_FAILED = 'That email and password combination did not work.'
+const SIGNIN_FAILED = "Wrong email or password"
 
 export async function signInWithCredentials(
   _prev: FormState,
@@ -179,7 +179,7 @@ const SENT =
   'If that address has an account, a link to set a password is on its way. It works once, and for an hour.'
 
 const NO_MAIL =
-  'This deployment cannot send email, so there is no password reset. Ask whoever runs it.'
+  "Password reset isn't working yet because this site can't send email."
 
 export async function requestPasswordReset(
   _prev: FormState,
@@ -231,7 +231,7 @@ export async function requestPasswordReset(
   } catch (error) {
     console.error('[auth] could not send a reset link:', (error as Error).message)
 
-    return {error: 'We could not send that email just now. Try again in a few minutes.'}
+    return {error: "Couldn't send the email. Try again in a few minutes."}
   }
 
   return {message: SENT}

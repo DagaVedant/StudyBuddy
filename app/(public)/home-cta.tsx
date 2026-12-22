@@ -30,9 +30,8 @@ export default function HomeCta() {
       </div>
 
       <p className="hint mt-4 max-w-[34rem] text-pretty">
-        Free, no card. Your first {TRIAL_WORKSHEET_LIMIT} worksheets are read
-        by AI with no setup. After that it stays free: add questions yourself,
-        or connect your own AI provider and there is no limit.
+        AI reads your first {TRIAL_WORKSHEET_LIMIT} worksheets for free. After that,
+        type in questions yourself or add your own API key.
       </p>
     </>
   )

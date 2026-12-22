@@ -7,7 +7,7 @@ import {WrittenWords, writingTime} from '@/components/written-words'
 import styles from './styles.module.css'
 
 const HEADLINE =
-  'Turn the worksheets you have already done into a record of what you actually know'
+  'Turn finished worksheets into a record of what you know'
 
 export function Hero({children}: {children: React.ReactNode}) {
   return (
@@ -25,8 +25,8 @@ export function Hero({children}: {children: React.ReactNode}) {
           </h1>
 
           <p className="mt-5 max-w-[34rem] text-pretty text-lg text-muted">
-            Upload a worksheet, mark what you missed, and StudyBuddy tracks which
-            topics are actually costing you marks.
+            Upload a worksheet, mark what you missed, and see which topics you keep
+            getting wrong.
           </p>
 
           {children}

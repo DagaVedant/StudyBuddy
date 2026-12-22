@@ -5,7 +5,7 @@ export default function Loading() {
 
   for (let width of ROWS) {
     rows.push(
-      <div key={width} className="flex h-16 items-center border-b border-rule/40">
+      <div key={width} className="flex h-16 items-center">
         <div className={'h-3 rounded bg-fg/10 ' + width} />
       </div>,
     )
@@ -18,8 +18,7 @@ export default function Loading() {
       </p>
       <div aria-hidden="true">
         <div className="h-9 w-64 max-w-full rounded bg-fg/10" />
-        <div className="mt-6 border-b-2 border-rule-heavy" />
-        <div className="max-w-3xl">{rows}</div>
+        <div className="mt-6 max-w-3xl">{rows}</div>
       </div>
     </main>
   )

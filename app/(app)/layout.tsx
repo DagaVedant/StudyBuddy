@@ -11,10 +11,10 @@ async function AppTopbar() {
 
   return (
     <header className="inset-safe-top bg-bg">
-      <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 sm:px-6 md:h-14 md:flex-nowrap md:py-0">
+      <div className="flex w-full items-center gap-x-4 px-4 py-1 sm:px-6 md:h-14 md:py-0">
         <Link
           href="/"
-          className="order-1 flex min-h-11 shrink-0 items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="flex min-h-11 md:order-1 shrink-0 items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <Logo />
         </Link>
@@ -22,7 +22,7 @@ async function AppTopbar() {
         <NavLinks />
 
         <form
-          className="order-2 ml-auto shrink-0 md:order-3 md:ml-0"
+          className="ml-auto shrink-0 max-md:-mr-3 md:order-3 md:ml-0"
           action={async () => {
             'use server'
             await signOut({redirectTo: '/signin'})

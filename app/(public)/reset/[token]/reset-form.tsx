@@ -52,7 +52,7 @@ export default function ResetForm({token}: {token: string}) {
         </div>
 
         <button type="submit" className="btn btn-primary" disabled={pending}>
-          {pending ? 'Saving…' : 'Set my password'}
+          {pending ? 'Saving...' : 'Set my password'}
         </button>
       </form>
     </>

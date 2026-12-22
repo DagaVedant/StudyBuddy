@@ -10,14 +10,15 @@ import {Tick} from '@/components/hand'
 import {reflowText} from '@/lib/questions/shape'
 import type {ReviewItem} from '@/lib/review'
 import {fetchJson} from '@/lib/client/http'
+import {useTopInView} from '@/lib/client/top-in-view'
 
 type Rating = 'again' | 'hard' | 'good' | 'easy'
 
-const RATINGS: {value: Rating; label: string; hint: string; key: string}[] = [
-  {value: 'again', label: 'Again', hint: 'No idea', key: '1'},
-  {value: 'hard', label: 'Hard', hint: 'Got there slowly', key: '2'},
-  {value: 'good', label: 'Good', hint: 'Knew it', key: '3'},
-  {value: 'easy', label: 'Easy', hint: 'Instant', key: '4'},
+const RATINGS: {value: Rating; label: string; key: string}[] = [
+  {value: 'again', label: 'Again', key: '1'},
+  {value: 'hard', label: 'Hard', key: '2'},
+  {value: 'good', label: 'Good', key: '3'},
+  {value: 'easy', label: 'Easy', key: '4'},
 ]
 
 type Tally = Record<Rating, number>
@@ -105,14 +106,14 @@ export default function ReviewSession({
         error?: string
       }
       if (!response.ok) {
-        let message = 'Could not generate that.'
+        let message = "Couldn't write an explanation. Try again."
         if (body.error) message = body.error
 
         throw new Error(message)
       }
 
       if (!body.explanation) {
-        throw new Error('That explanation did not come through. Try again.')
+        throw new Error("Couldn't write an explanation. Try again.")
       }
 
       const text = body.explanation.body
@@ -131,6 +132,22 @@ export default function ReviewSession({
 
   let currentQuestionId = undefined
   if (item) currentQuestionId = item.questionId
+  const top = useTopInView(currentQuestionId)
+  const answerRef = useRef<HTMLDivElement>(null)
+
+  const ratingsRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const answer = answerRef.current
+    const ratings = ratingsRef.current
+    if (!revealed || !answer || !answer.offsetParent || !ratings) return
+
+    const cardTop = answer.offsetParent.getBoundingClientRect().top
+    const answerEnd = cardTop + answer.offsetTop + answer.offsetHeight + 16
+    const covered = answerEnd - ratings.getBoundingClientRect().top
+    if (covered > 0) window.scrollBy(0, covered)
+  }, [revealed])
+
   const [explainFor, setExplainFor] = useState(currentQuestionId)
 
   if (currentQuestionId !== explainFor) {
@@ -171,11 +188,11 @@ export default function ReviewSession({
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({cardId: item.cardId}),
       })
-      if (!response.ok) throw new Error('Could not put that one away')
+      if (!response.ok) throw new Error('retire failed')
 
       advance()
     } catch {
-      setError('Could not put that one away. Check your connection and try again.')
+      setError("Couldn't remove that question. Check your connection and try again.")
     } finally {
       setBusy(false)
     }
@@ -193,7 +210,7 @@ export default function ReviewSession({
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({cardId: item.cardId, rating}),
         })
-        if (!response.ok) throw new Error('Could not save that rating')
+        if (!response.ok) throw new Error('rating failed')
 
         setTally((current) => ({...current, [rating]: current[rating] + 1}))
         setRun((current) => {
@@ -204,7 +221,7 @@ export default function ReviewSession({
 
         advance()
       } catch {
-        setError('Could not save that rating. Check your connection and try again.')
+        setError("Couldn't save your rating. Check your connection and try again.")
       } finally {
         setBusy(false)
       }
@@ -257,11 +274,7 @@ export default function ReviewSession({
     if (topicName) {
       return (
         <div>
-          <h2 className="font-medium">Nothing due in {topicName}</h2>
-          <p className="hint max-w-md text-pretty">
-            Nothing in this topic is due right now. Questions you miss or guess
-            show up here when you mark a worksheet.
-          </p>
+          <p className="text-pretty">Nothing due in {topicName} today</p>
           <div className="mt-4 flex flex-col gap-3 sm:flex-row">
             <Link href="/review" className="btn btn-primary sm:w-auto sm:px-6">
               Review everything due
@@ -276,10 +289,8 @@ export default function ReviewSession({
 
     return (
       <div>
-        <h2 className="font-medium">Nothing due</h2>
-        <p className="hint max-w-md text-pretty">
-          Everything you are tracking is scheduled for later. Upload another
-          worksheet, or come back when something comes up for review.
+        <p className="max-w-md text-pretty">
+          Questions you miss or guess on a worksheet show up here for review
         </p>
         <div className="mt-4 flex flex-col gap-3 sm:flex-row">
           <Link href="/upload" className="btn btn-primary sm:w-auto sm:px-6">
@@ -309,32 +320,26 @@ export default function ReviewSession({
     explanation = item.explanation.body
   }
 
-  let answerLine = 'No answer key was recorded.'
-
-  if (correctChoice) {
-    answerLine = correctChoice.label + '. ' + correctChoice.text
-  } else if (item.correctAnswer) {
-    answerLine = item.correctAnswer
-  }
+  let answerLine = 'This worksheet had no answer key'
+  if (item.correctAnswer) answerLine = item.correctAnswer
 
   let cardKey = item.cardId + '-front'
   let cardClass = 'card turn-in p-5 sm:p-6'
 
   if (revealed) {
     cardKey = item.cardId + '-back'
-    cardClass = 'card turn-over p-5 sm:p-6'
+    cardClass = 'card turn-over relative p-5 sm:p-6'
   }
 
   let explainLabel = 'Explain this'
-  if (explaining) explainLabel = 'Writing…'
+  if (explaining) explainLabel = 'Writing...'
 
-  let explainHint = 'Generated once, then saved. It uses your answer to target the mistake.'
-  if (!chosen && !item.lastFreeText) explainHint = 'Generated once, then saved.'
+  let explainHint = ''
   if (explainNotice !== null) explainHint = explainNotice
   if (explainError !== null) explainHint = explainError
 
   return (
-    <div className="space-y-4">
+    <div ref={top} className="space-y-4">
       <div>
         <div
           role="progressbar"
@@ -386,7 +391,7 @@ export default function ReviewSession({
               return (
                 <li
                   key={choice.id}
-                  className={'flex gap-2 rounded-xl px-3 py-2 text-sm ' + tone}
+                  className={'flex gap-2 rounded-xl px-3 py-2 ' + tone}
                 >
                   {revealed && choice.isCorrect && (
                     <Tick className="mt-0.5 size-4 shrink-0" draw delay={200} />
@@ -394,6 +399,12 @@ export default function ReviewSession({
                   <span className="min-w-0 break-words">
                     <span className="font-medium">{choice.label}.</span>{' '}
                     {choice.text}
+                    {revealed && choice.isCorrect && (
+                      <span className="sr-only"> (correct answer)</span>
+                    )}
+                    {revealed && choice === chosen && (
+                      <span className="text-sm"> (your answer)</span>
+                    )}
                   </span>
                 </li>
               )
@@ -402,40 +413,43 @@ export default function ReviewSession({
         )}
 
         {!revealed ? (
-          <button
-            type="button"
-            className="btn btn-primary mt-5 touch-manipulation sm:w-auto sm:px-6"
-            onClick={() => setRevealed(true)}
-          >
-            Show answer
-          </button>
+          <div className="thumb-bar mt-5 max-md:-mx-4 max-md:px-4 max-md:py-3">
+            <button
+              type="button"
+              className="btn btn-primary touch-manipulation md:w-auto md:px-6"
+              onClick={() => setRevealed(true)}
+            >
+              Show answer
+            </button>
+          </div>
         ) : (
-          <div className="mt-5 space-y-4 border-t border-rule pt-5">
-            <div>
-              <h2 className="text-sm font-semibold">Answer</h2>
-              <p className="mt-1 text-sm">{answerLine}</p>
+          <div className="mt-4 space-y-4">
+            <div ref={answerRef} className="space-y-4">
+              {!correctChoice && (
+                <div>
+                  <h2 className="text-sm font-semibold">Answer</h2>
+                  <p className="mt-1">{answerLine}</p>
+                </div>
+              )}
+
+              {!chosen && item.lastFreeText && (
+                <div>
+                  <h2 className="text-sm font-semibold">Your answer</h2>
+                  <p className="mt-1">{item.lastFreeText}</p>
+                </div>
+              )}
 
               {item.answerSource === 'ai_derived' && (
-                <p className="mt-2 rounded-lg px-2 py-1 text-xs text-muted">
-                  AI-derived, not from an answer key. Double-check it.
+                <p className="text-sm text-muted">
+                  AI worked out this answer, so it could be wrong
                 </p>
               )}
             </div>
 
-            {(chosen || item.lastFreeText) && (
-              <div>
-                <h2 className="text-sm font-semibold">You put</h2>
-                <p className="mt-1 text-sm text-muted">
-                  {chosen && chosen.label + '. ' + chosen.text}
-                  {!chosen && item.lastFreeText}
-                </p>
-              </div>
-            )}
-
             <div>
-              <h2 className="text-sm font-semibold">Explanation</h2>
               {explanation ? (
                 <>
+                  <h2 className="text-sm font-semibold">Explanation</h2>
                   <div className="mt-1">
                     <Prose markdown={explanation} />
                   </div>
@@ -448,16 +462,16 @@ export default function ReviewSession({
                   </div>
                 </>
               ) : (
-                <div className="mt-1">
+                <div>
                   <button
                     type="button"
-                    className="card min-h-11 px-3 py-1.5 text-sm hover:border-accent hover:bg-accent/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+                    className="btn btn-secondary w-auto"
                     disabled={explaining}
                     onClick={() => void explain(item)}
                   >
                     {explainLabel}
                   </button>
-                  <p aria-live="polite" className="hint">
+                  <p aria-live="polite" className="hint empty:hidden">
                     {explainHint}
                   </p>
                 </div>
@@ -477,27 +491,31 @@ export default function ReviewSession({
       )}
 
       {revealed && (
-        <div>
-          <p className="hint mb-2">How well did you recall it?</p>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {RATINGS.map((rating) => (
-              <button
-                key={rating.value}
-                type="button"
-                disabled={busy}
-                onClick={() => void rate(rating.value)}
-                className="flex min-h-11 flex-col items-center card px-2 py-2 text-sm touch-manipulation hover:border-accent hover:bg-accent/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50"
-              >
-                <span className="font-medium">{rating.label}</span>
-                <span className="text-xs text-muted">{rating.hint}</span>
-                <span className="text-xs tabular-nums text-muted">
-                  {item.intervals[rating.value]}
-                </span>
-              </button>
-            ))}
+        <div className="max-md:contents">
+          <div
+            ref={ratingsRef}
+            className="thumb-bar max-md:-mx-6 max-md:mt-4 max-md:border-t max-md:border-rule max-md:px-6 max-md:pt-1 max-md:pb-3"
+          >
+            <p className="mb-2 mt-1.5 text-sm font-medium">How well did you remember it?</p>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {RATINGS.map((rating) => (
+                <button
+                  key={rating.value}
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void rate(rating.value)}
+                  className="flex min-h-11 flex-col items-center card px-2 py-2 max-md:flex-row max-md:justify-between max-md:px-3 max-md:py-1.5 touch-manipulation hover:border-accent hover:bg-accent/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50"
+                >
+                  <span className="font-medium">{rating.label}</span>
+                  <span className="text-sm tabular-nums text-muted">
+                    {item.intervals[rating.value]}
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
-          <p className="hidden text-xs text-muted sm:mt-2 sm:block">
-            Keys <kbd>1</kbd>–<kbd>4</kbd>, or <kbd>Space</kbd> to reveal
+          <p className="hidden text-sm text-muted md:mt-2 md:block">
+            Keys <kbd>1</kbd> to <kbd>4</kbd>
           </p>
 
           <div className="mt-4 pt-3">
@@ -509,11 +527,9 @@ export default function ReviewSession({
             >
               Got it, stop asking me this one
             </button>
-            <p className="hint">
-              {item.origin === 'generated'
-                ? 'It leaves the practice queue.'
-                : 'It stays counted as one you missed, and stays in your Blooket export. It just leaves the practice queue.'}
-            </p>
+            {item.origin !== 'generated' && (
+              <p className="hint">It still counts as missed</p>
+            )}
           </div>
         </div>
       )}
@@ -541,16 +557,15 @@ function Recap({
   for (const rating of RATINGS) rated = rated + tally[rating.value]
   const recalled = rated - tally.again
   const retired = done - rated
+  const [took] = useState(() => minutesSince(startedAt))
 
   return (
     <div>
-      <h2 className="text-sm text-muted">Sitting complete</h2>
+      <h2 className="text-4xl font-semibold tracking-tight tabular-nums">
+        {rated} reviewed
+      </h2>
 
-      <p className="mt-2 font-display text-4xl font-normal tabular-nums">
-        {rated} <span className="font-sans text-xl text-muted">reviewed</span>
-      </p>
-
-      {retired > 0 && <p className="hint">{retired} put away for good.</p>}
+      {retired > 0 && <p className="hint">{retired} removed from review</p>}
 
       {rated > 0 && (
         <>
@@ -572,7 +587,7 @@ function Recap({
                   className={'size-2 shrink-0 ' + RATING_COLOUR[rating.value]}
                 />
                 <dt className="flex-1 text-sm text-muted">{rating.label}</dt>
-                <dd className="font-mono text-sm tabular-nums">
+                <dd className="text-sm tabular-nums">
                   {tally[rating.value]}
                 </dd>
               </div>
@@ -581,25 +596,21 @@ function Recap({
         </>
       )}
 
-      <p className="mt-5 pt-4 text-sm text-pretty">
-        {rated > 0 &&
-          (recalled === rated ? (
-            <>You recalled every one of them.</>
-          ) : (
-            <>
-              You recalled <span className="tabular-nums">{recalled}</span> of{' '}
-              <span className="tabular-nums">{rated}</span> without having to
-              start over.
-            </>
-          ))}{' '}
-        {bestRun >= 2 && (
+      <p className="mt-5 text-pretty">
+        {rated > 0 && (
           <>
-            Your best run was{' '}
-            <span className="marked marked-sweep font-semibold tabular-nums">{bestRun}</span> in
-            a row.{' '}
+            You remembered <span className="tabular-nums">{recalled}</span> of{' '}
+            <span className="tabular-nums">{rated}</span>
+            {bestRun < 2 && ' in ' + took + '.'}
           </>
         )}
-        That took {minutesSince(startedAt)}.
+        {bestRun >= 2 && (
+          <>
+            , with{' '}
+            <span className="marked marked-sweep font-semibold tabular-nums">{bestRun}</span>{' '}
+            in a row, in {took}.
+          </>
+        )}
       </p>
 
       <div className="mt-5 flex flex-col gap-3 sm:flex-row">

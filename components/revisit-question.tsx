@@ -29,17 +29,17 @@ export function RevisitQuestion({
   let badgeLabel = outcome
 
   if (outcome === 'wrong') {
-    badgeStyle = 'border-danger text-danger'
+    badgeStyle = 'text-danger'
     badgeLabel = 'Missed'
   }
 
   if (outcome === 'unsure') {
-    badgeStyle = 'border-caution text-caution'
+    badgeStyle = 'text-caution'
     badgeLabel = 'Unsure'
   }
 
   if (outcome === 'correct') {
-    badgeStyle = 'border-success text-success'
+    badgeStyle = 'text-success'
     badgeLabel = 'Got it'
   }
 
@@ -52,12 +52,12 @@ export function RevisitQuestion({
   let when = answeredAt.toLocaleDateString(undefined, {month: 'short', day: 'numeric'})
 
   return (
-    <li className="py-3 first:pt-0">
+    <li>
       <div className="flex items-start justify-between gap-3">
-        <p className="min-w-0 flex-1 whitespace-pre-line text-sm">
+        <p className="min-w-0 flex-1 whitespace-pre-line">
           {reflowText(promptText)}
         </p>
-        <span className={'shrink-0 border px-2 py-0.5 text-xs ' + badgeStyle}>
+        <span className={'shrink-0 text-sm font-medium ' + badgeStyle}>
           {badgeLabel}
         </span>
       </div>
@@ -67,7 +67,7 @@ export function RevisitQuestion({
           {!revealed && (
             <button
               type="button"
-              className="btn-compact touch-manipulation rounded-xl px-1 text-xs text-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="btn-compact touch-manipulation rounded-sm text-sm text-accent hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               onClick={() => setRevealed(true)}
             >
               Show answer
@@ -75,7 +75,7 @@ export function RevisitQuestion({
           )}
 
           {revealed && (
-            <p className="text-xs text-muted">
+            <p className="text-sm">
               You put <span className="text-danger">{yourAnswer}</span>
               {correct && (
                 <>
@@ -90,7 +90,7 @@ export function RevisitQuestion({
         </div>
       )}
 
-      <p className="mt-1 text-xs text-muted">
+      <p className="mt-1 text-sm text-muted">
         {worksheetTitle}, {when}
       </p>
     </li>

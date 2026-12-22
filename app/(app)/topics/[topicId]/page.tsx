@@ -123,18 +123,20 @@ export default async function TopicPage({
   let lessonModel = 'a model'
   if (lesson && lesson.model) lessonModel = lesson.model
 
-  let practiceLine =
-    'This writes new questions on the same topic so there is something to practise once you have worked through your own.'
+  let parents = ''
+  const lastStep = path.lastIndexOf(' › ')
+  if (lastStep > 0) parents = path.slice(0, lastStep)
 
-  if (generated > 0) {
+  let practiceLine = ''
+  if (generated === 1) practiceLine = "1 written so far. It doesn't count toward your accuracy."
+  if (generated > 1) {
     practiceLine =
-      generated +
-      ' written for you so far. They sit in your review queue alongside the questions you missed, and they are kept out of your accuracy, because a model wrote the answer key.'
+      generated + " written so far. They don't count toward your accuracy."
   }
 
   return (
     <main className="mx-auto w-full max-w-3xl px-6 py-10">
-      <nav aria-label="Breadcrumb" className="mb-4 text-sm">
+      <nav aria-label="Breadcrumb" className="mb-4 text-sm max-md:hidden">
         <Link
           href="/dashboard"
           className="btn-compact text-muted hover:text-fg"
@@ -143,76 +145,69 @@ export default async function TopicPage({
         </Link>
       </nav>
 
-      <h1 className="text-balance font-display text-3xl leading-tight">
+      <h1 className="text-balance font-semibold tracking-tight text-3xl leading-tight">
         <WrittenWords text={topic.name} delay={300} />
       </h1>
-      <p className="hint mb-6 text-pretty">{path}</p>
+      {parents !== '' && <p className="hint text-pretty">{parents}</p>}
 
-      <section aria-labelledby="mastery-heading">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 id="mastery-heading" className="text-lg font-semibold">
-            Accuracy
-          </h2>
-          <AccuracyLabel
-            accuracy={stats.accuracy}
-            ranked={stats.ranked}
-            attempts={stats.attempts}
-          />
-        </div>
-
-        <div className="mt-3">
-          <Meter accuracy={stats.accuracy} ranked={stats.ranked} label={topic.name} />
-        </div>
-
-        <dl className="mt-4 grid grid-cols-3 gap-3 text-sm">
-          <div>
-            <dt className="text-muted">Got it</dt>
-            <dd className="mt-0.5 text-lg font-semibold tabular-nums">{stats.correct}</dd>
+      {stats.attempts > 0 && (
+        <section aria-labelledby="mastery-heading" className="mt-8">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 id="mastery-heading" className="text-lg font-semibold">
+              Accuracy
+            </h2>
+            <AccuracyLabel
+              accuracy={stats.accuracy}
+              ranked={stats.ranked}
+              attempts={stats.attempts}
+            />
           </div>
-          <div>
-            <dt className="text-muted">Unsure</dt>
-            <dd className="mt-0.5 text-lg font-semibold tabular-nums">{stats.unsure}</dd>
-          </div>
-          <div>
-            <dt className="text-muted">Missed</dt>
-            <dd className="mt-0.5 text-lg font-semibold tabular-nums">{stats.wrong}</dd>
-          </div>
-        </dl>
 
-        {!stats.ranked && (
-          <p className="hint text-pretty">
-            Not enough answers here yet to call this a strength or a weakness.
-          </p>
-        )}
-      </section>
-
-      {!lesson && (
-        <section aria-labelledby="lesson-heading" className="mt-6">
-          <h2 id="lesson-heading" className="text-lg font-semibold">
-            How this works
-          </h2>
-          {hasQuestions ? (
-            <>
-              <p className="hint mt-1 text-pretty">
-                Nobody has written an explanation for this topic yet.
-              </p>
-              <div className="mt-3">
-                <GenerateLessonButton topicId={topicId} />
-              </div>
-            </>
-          ) : (
-            <p className="hint mt-1 text-pretty">
-              You have no questions filed under this topic yet, so there is nothing
-              to write a lesson from.
-            </p>
+          {stats.ranked && (
+            <div className="mt-3">
+              <Meter accuracy={stats.accuracy} label={topic.name} />
+            </div>
           )}
+
+          <dl className="mt-4 grid grid-cols-3 gap-3 text-sm">
+            <div>
+              <dt className="text-muted">Got it</dt>
+              <dd className="mt-0.5 text-lg font-semibold tabular-nums">{stats.correct}</dd>
+            </div>
+            <div>
+              <dt className="text-muted">Unsure</dt>
+              <dd className="mt-0.5 text-lg font-semibold tabular-nums">{stats.unsure}</dd>
+            </div>
+            <div>
+              <dt className="text-muted">Missed</dt>
+              <dd className="mt-0.5 text-lg font-semibold tabular-nums">{stats.wrong}</dd>
+            </div>
+          </dl>
+        </section>
+      )}
+
+      {!hasQuestions && (
+        <p className="mt-8 text-pretty">
+          No questions here yet. Upload a worksheet on this topic to get a lesson and
+          practice questions.
+        </p>
+      )}
+
+      {!lesson && hasQuestions && (
+        <section aria-labelledby="lesson-heading" className="mt-10">
+          <h2 id="lesson-heading" className="text-lg font-semibold">
+            Lesson
+          </h2>
+          <div className="mt-3">
+            <GenerateLessonButton topicId={topicId} />
+          </div>
         </section>
       )}
 
       {lesson && (
-        <section aria-labelledby="lesson-heading" className="mt-6">
+        <section aria-labelledby="lesson-heading" className="mt-10">
           <h2 id="lesson-heading" className="text-lg font-semibold">
-            How this works
+            Lesson
           </h2>
 
           <div className="mt-3">
@@ -221,15 +216,15 @@ export default async function TopicPage({
 
           {lesson.examples.length > 0 && (
             <>
-              <h3 className="mt-6 text-sm font-semibold">Worked examples</h3>
-              <ol className="mt-2 space-y-4">
+              <h3 className="mt-6 font-semibold">Worked examples</h3>
+              <ol className="mt-2 space-y-5">
                 {lesson.examples.map((example, index) => (
-                  <li key={index} className="rounded-xl p-3">
-                    <p className="text-pretty text-sm font-medium">{example.question}</p>
+                  <li key={index}>
+                    <p className="text-pretty font-medium">{example.question}</p>
                     <div className="mt-2">
                       <Prose markdown={example.working} />
                     </div>
-                    <p className="mt-2 text-sm">
+                    <p className="mt-2">
                       <span className="text-muted">Answer: </span>
                       <span className="font-semibold">{example.answer}</span>
                     </p>
@@ -241,15 +236,13 @@ export default async function TopicPage({
 
           {lesson.commonErrors.length > 0 && (
             <>
-              <h3 className="mt-6 text-sm font-semibold">
-                Where people go wrong
-              </h3>
+              <h3 className="mt-6 font-semibold">Common mistakes</h3>
               <ul className="mt-2 space-y-3">
                 {lesson.commonErrors.map((error, index) => (
                   <li key={index}>
-                    <p className="text-pretty text-sm font-medium">{error.mistake}</p>
-                    <p className="hint text-pretty">{error.why}</p>
-                    <p className="mt-0.5 text-pretty text-sm">
+                    <p className="text-pretty font-medium">{error.mistake}</p>
+                    <p className="mt-1 text-pretty">{error.why}</p>
+                    <p className="mt-1 text-pretty">
                       <span className="text-muted">Instead: </span>
                       {error.fix}
                     </p>
@@ -259,82 +252,76 @@ export default async function TopicPage({
             </>
           )}
 
-          <p className="hint mt-6 text-pretty">
-            Written by {lessonModel}, not by a teacher.
-          </p>
+          <p className="hint mt-6 text-pretty">Written by {lessonModel}</p>
         </section>
       )}
 
-      <section aria-labelledby="practice-heading" className="mt-6">
-        <h2 id="practice-heading" className="text-lg font-semibold">
-          Practice questions
-        </h2>
-        <p className="hint mt-1 text-pretty">{practiceLine}</p>
-        {hasQuestions ? (
+      {hasQuestions && (
+        <section aria-labelledby="practice-heading" className="mt-10">
+          <h2 id="practice-heading" className="text-lg font-semibold">
+            Practice questions
+          </h2>
+          {practiceLine !== '' && (
+            <p className="hint mt-1 text-pretty">{practiceLine}</p>
+          )}
           <div className="mt-3">
             <GeneratePracticeButton topicId={topicId} />
           </div>
-        ) : (
-          <p className="hint mt-1 text-pretty">
-            Practice questions unlock once one of your questions is filed under this
-            topic.
-          </p>
-        )}
-      </section>
+        </section>
+      )}
 
-      <section aria-labelledby="vault-heading" className="mt-6">
-        <h2 id="vault-heading" className="text-lg font-semibold">
-          Questions to revisit
-        </h2>
-        <p className="hint mb-3 text-pretty">
-          Everything in this topic you missed or guessed, newest first.
-        </p>
+      {stats.attempts > 0 && (
+        <section aria-labelledby="vault-heading" className="mt-10">
+          <h2 id="vault-heading" className="text-lg font-semibold">
+            Questions to revisit
+          </h2>
 
-        {vault.length === 0 ? (
-          <p className="card p-5 text-sm text-muted">
-            Nothing to revisit here. You have not missed a question in this topic.
-          </p>
-        ) : (
-          <ul className="divide-y divide-fg/20">
-            {vault.map((row, index) => {
-              let chosen = undefined
-              let correct = undefined
+          {vault.length === 0 ? (
+            <p className="mt-1 text-muted">
+              None missed so far
+            </p>
+          ) : (
+            <ul className="mt-3 space-y-6">
+              {vault.map((row, index) => {
+                let chosen = undefined
+                let correct = undefined
 
-              for (const choice of choiceRows) {
-                if (choice.id === row.selectedChoiceId) chosen = choice
+                for (const choice of choiceRows) {
+                  if (choice.id === row.selectedChoiceId) chosen = choice
 
-                if (choice.questionId === row.questionId && choice.isCorrect) {
-                  if (!correct) correct = choice
+                  if (choice.questionId === row.questionId && choice.isCorrect) {
+                    if (!correct) correct = choice
+                  }
                 }
-              }
 
-              return (
-                <RevisitQuestion
-                  key={row.questionId + '-' + index}
-                  promptText={row.promptText}
-                  outcome={row.outcome}
-                  answeredAt={row.answeredAt}
-                  worksheetTitle={row.worksheetTitle}
-                  chosen={chosen}
-                  correct={correct}
-                  freeText={row.freeText}
-                />
-              )
-            })}
-          </ul>
-        )}
+                return (
+                  <RevisitQuestion
+                    key={row.questionId + '-' + index}
+                    promptText={row.promptText}
+                    outcome={row.outcome}
+                    answeredAt={row.answeredAt}
+                    worksheetTitle={row.worksheetTitle}
+                    chosen={chosen}
+                    correct={correct}
+                    freeText={row.freeText}
+                  />
+                )
+              })}
+            </ul>
+          )}
 
-        {vault.length > 0 && (
-          <div className="mt-4">
-            <Link
-              href={'/review?topic=' + topicId}
-              className="btn btn-primary sm:w-auto sm:px-6"
-            >
-              Review these now
-            </Link>
-          </div>
-        )}
-      </section>
+          {vault.length > 0 && (
+            <div className="mt-4">
+              <Link
+                href={'/review?topic=' + topicId}
+                className="btn btn-primary sm:w-auto sm:px-6"
+              >
+                Review these now
+              </Link>
+            </div>
+          )}
+        </section>
+      )}
     </main>
   )
 }

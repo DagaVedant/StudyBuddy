@@ -54,19 +54,19 @@ export type EditableQuestion = {
 }
 
 const QUESTION_TYPES: {value: QuestionType; label: string}[] = [
-  {value: 'multiple_choice', label: 'Multiple Choice'},
-  {value: 'free_response', label: 'Free Response'},
-  {value: 'true_false', label: 'True or False'},
-  {value: 'fill_blank', label: 'Fill in the Blank'},
-  {value: 'grid_in', label: 'Grid-In'},
+  {value: 'multiple_choice', label: 'Multiple choice'},
+  {value: 'free_response', label: 'Free response'},
+  {value: 'true_false', label: 'True or false'},
+  {value: 'fill_blank', label: 'Fill in the blank'},
+  {value: 'grid_in', label: 'Grid-in'},
 ]
 
 const CHOICE_LABELS = ['A', 'B', 'C', 'D', 'E', 'F']
 
 function rowClass(selected: boolean) {
-  if (selected) return 'border-b border-fg/20 bg-accent/10'
+  if (selected) return 'rounded-xl bg-accent/10'
 
-  return 'border-b border-fg/20'
+  return ''
 }
 
 function choiceRowClass(isCorrect: boolean) {
@@ -104,10 +104,10 @@ const SAVE_DEBOUNCE_MS = 600
 
 const UNDO_WINDOW_MS = 8000
 
-const SAVE_FAILED = 'Could not save that change. Check your connection and try again.'
+const SAVE_FAILED = "Couldn't save that change. Check your connection and try again."
 
 const SAVE_REJECTED =
-  'One of these questions was not accepted as it is. A question cannot be left blank.'
+  "A question can't be blank. Add its text or delete it."
 
 function patchBody(question: EditableQuestion) {
   return {
@@ -422,7 +422,7 @@ function useQuestionEditor(
         settle()
         return questionId
       } catch {
-        setError('Could not add that question. Try again.')
+        setError("Couldn't add that question. Try again.")
         return null
       }
     },
@@ -477,7 +477,7 @@ function useQuestionEditor(
       setError(
         (current) =>
           current ??
-          'Some changes could not be saved, so this was not confirmed. Fix them and try again.',
+          "Some changes didn't save. Fix them and try again.",
       )
       return
     }
@@ -489,7 +489,7 @@ function useQuestionEditor(
       const body = (await response.json()) as {next?: string; error?: string}
 
       if (!response.ok) {
-        let message = 'Could not confirm'
+        let message = "Couldn't confirm. Try again."
         if (body.error) message = body.error
 
         throw new Error(message)
@@ -501,7 +501,7 @@ function useQuestionEditor(
       router.push(next)
     } catch (cause) {
       setConfirming(false)
-      setError(cause instanceof Error ? cause.message : 'Could not confirm.')
+      setError(cause instanceof Error ? cause.message : "Couldn't confirm. Try again.")
     }
   }, [worksheetId, router, flush])
 
@@ -600,9 +600,9 @@ function PageCanvas({
   const pctY = (v: number) => ((v / page.height) * 100) + '%'
 
   const boxHint = () => {
-    if (!linesReady) return 'Loading this page’s text…'
-    if (drawing) return 'Drag around the question you want to add.'
-    return 'Missed one? Draw a box around it.'
+    if (!linesReady) return 'Loading page...'
+    if (drawing) return 'Drag around the question'
+    return 'to add a missing question'
   }
 
   return (
@@ -612,7 +612,7 @@ function PageCanvas({
     >
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 id="page-heading" className="truncate text-sm font-medium">
-          <span className="text-muted">{worksheetTitle}, </span>
+          <span className="text-muted max-md:sr-only">{worksheetTitle}, </span>
           Page <span className="tabular-nums">{pageNumber}</span> of{' '}
           <span className="tabular-nums">{pageCount}</span>
         </h2>
@@ -699,8 +699,8 @@ function PageCanvas({
 
       <p className="hint any-pointer-coarse:hidden" role={linesReady ? undefined : 'status'}>
         {linesReady
-          ? 'Missed one? Drag a box around it on the page.'
-          : 'Loading this page’s text…'}
+          ? 'To add a missing question, drag a box around it'
+          : 'Loading page...'}
       </p>
 
       <div className="inset-safe-bottom mt-1.5 hidden items-center gap-2 any-pointer-coarse:flex">
@@ -779,13 +779,13 @@ const QuestionCard = memo(function QuestionCard({
     >
       <div className="p-3">
         <div className="flex items-start gap-2">
-          <span className="mt-0.5 shrink-0 rounded bg-accent/10 px-1.5 py-0.5 text-xs font-medium tabular-nums text-accent">
+          <span className="mt-0.5 shrink-0 rounded bg-accent/10 px-1.5 py-0.5 text-sm font-medium tabular-nums text-accent">
             {questionLabel(question)}
           </span>
           <button
             type="button"
             onClick={() => onFocus(question.id, question.pageId)}
-            className="min-w-0 flex-1 text-left text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="min-w-0 flex-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <span className="line-clamp-3 whitespace-pre-line">
               {reflowText(question.promptText) || 'Untitled question'}
@@ -794,7 +794,7 @@ const QuestionCard = memo(function QuestionCard({
         </div>
 
         {question.questionType === 'multiple_choice' && question.choices.length > 0 && (
-          <ul className="mt-2 space-y-0.5 pl-8 text-xs">
+          <ul className="mt-2 space-y-0.5 pl-8 text-sm">
             {question.choices.map((choice) => (
               <li
                 key={choice.id}
@@ -810,7 +810,7 @@ const QuestionCard = memo(function QuestionCard({
           </ul>
         )}
 
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 pl-8 text-xs">
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 pl-8 text-sm">
           {topic ? (
             <span className="truncate text-muted" title={topic.path}>
               {topic.name}
@@ -819,7 +819,7 @@ const QuestionCard = memo(function QuestionCard({
             <span className="text-warning">No topic</span>
           )}
           {!correct && question.questionType === 'multiple_choice' && (
-            <span className="text-muted">No answer key</span>
+            <span className="text-muted">No answer</span>
           )}
           <button
             type="button"
@@ -1298,9 +1298,7 @@ export default function EditClient({
 
   if (!page) {
     return (
-      <p className="card p-5 text-sm text-muted sm:p-6">
-        This worksheet has no pages. Upload it again.
-      </p>
+      <p>This worksheet has no pages. Upload it again.</p>
     )
   }
 
@@ -1341,11 +1339,11 @@ export default function EditClient({
 
       <section aria-labelledby="questions-heading" className="min-w-0 space-y-3">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 id="questions-heading" className="text-sm font-medium">
+          <h2 id="questions-heading" className="font-medium">
             <span className="tabular-nums">{questions.length}</span> {noun} found
           </h2>
           <span aria-live="polite" className="text-sm text-muted">
-            {editor.saveState === 'saving' && 'Saving…'}
+            {editor.saveState === 'saving' && 'Saving...'}
             {editor.saveState === 'saved' && 'Saved'}
             {editor.saveState === 'error' && 'Not saved'}
           </span>
@@ -1356,11 +1354,9 @@ export default function EditClient({
             role="status"
             className="rounded-xl border border-caution/50 px-3 py-2 text-sm text-pretty"
           >
-            That is <span className="font-medium tabular-nums">{overCount} more</span>{' '}
-            than the {expectedQuestionCount} you said this paper has, so one was
-            probably picked up twice or had its number misread. Deleting the wrong one
-            would lose a real question, so nothing was removed. Worth checking for a
-            duplicate before you confirm.
+            That&apos;s <span className="font-medium tabular-nums">{overCount} more</span>{' '}
+            than the {expectedQuestionCount} you entered. Check for duplicates before you
+            confirm.
           </p>
         )}
 
@@ -1378,7 +1374,7 @@ export default function EditClient({
             role="status"
             className="flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm"
           >
-            <span>Removed {undoable.label}.</span>
+            <span>Removed {undoable.label}</span>
             <button
               type="button"
               className="btn btn-secondary h-8 shrink-0 px-3 text-sm"
@@ -1393,10 +1389,7 @@ export default function EditClient({
         )}
 
         {questions.length === 0 && (
-          <p className="card p-5 text-sm text-muted">
-            Nothing was picked up from this page. Drag a box around a question to add
-            it by hand.
-          </p>
+          <p>No questions yet</p>
         )}
 
         <QuestionList
@@ -1421,11 +1414,11 @@ export default function EditClient({
           Add a question by hand
         </button>
 
-        <div className="inset-safe-bottom -mx-1 bg-bg px-1 pt-3">
+        <div className="thumb-bar inset-safe-bottom bg-bg pt-3 max-md:-mx-4 max-md:border-t max-md:border-rule max-md:px-4 max-md:pb-3 sm:max-md:-mx-6 sm:max-md:px-6 md:-mx-1 md:px-1">
           {untagged > 0 && (
             <p className="hint mb-2">
-              <span className="tabular-nums">{untagged}</span> still have no topic. They
-              will not count towards any of your weak areas until one is set.
+              <span className="tabular-nums">{untagged}</span> with no topic. These won&apos;t
+              show up in your weakest topics.
             </p>
           )}
           <button
@@ -1435,7 +1428,7 @@ export default function EditClient({
             onClick={() => void editor.confirm()}
           >
             {editor.confirming
-              ? 'Confirming…'
+              ? 'Confirming...'
               : 'Looks right, mark ' + questions.length + ' ' + noun}
           </button>
         </div>

@@ -29,12 +29,7 @@ export function TopicTree({
 
 function TopicLabel({node}: {node: TopicTreeNode}) {
   if (node.attempts === 0) {
-    return (
-      <span className="flex min-w-0 flex-1 items-baseline gap-2">
-        <span className="min-w-0 flex-1 text-sm break-words">{node.name}</span>
-        <span className="shrink-0 text-xs text-muted">Not started</span>
-      </span>
-    )
+    return <span className="min-w-0 flex-1 break-words">{node.name}</span>
   }
 
   let accuracy = 0
@@ -42,7 +37,7 @@ function TopicLabel({node}: {node: TopicTreeNode}) {
 
   return (
     <span className="flex min-w-0 flex-1 items-baseline gap-2">
-      <span className="min-w-0 flex-1 text-sm break-words">{node.name}</span>
+      <span className="min-w-0 flex-1 break-words">{node.name}</span>
       <AccuracyLabel accuracy={accuracy} ranked={node.ranked} attempts={node.attempts} />
     </span>
   )
@@ -92,7 +87,7 @@ function TopicRow({
         <TopicLabel node={node} />
       </summary>
 
-      <div className="ml-3 border-l pl-3">
+      <div className="ml-3 border-l border-rule/40 pl-3">
         <TopicTree
           nodes={node.children}
           idBySlug={idBySlug}

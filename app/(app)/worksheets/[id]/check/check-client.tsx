@@ -6,6 +6,7 @@ import {useCallback, useEffect, useState} from 'react'
 import {Tick} from '@/components/hand'
 import {ReportButton} from '@/components/report-button'
 import {fetchJson} from '@/lib/client/http'
+import {useTopInView} from '@/lib/client/top-in-view'
 import {reflowText} from '@/lib/questions/shape'
 
 const BULK_UNDO_WINDOW_MS = 12_000
@@ -49,8 +50,13 @@ export function CheckClient({
   const question = questions[index]
   const done = verified.size
 
+  let questionId = undefined
+  if (question) questionId = question.id
+
+  const top = useTopInView(questionId)
+
   const rollBack = useCallback((ids: string[]) => {
-    setError('That did not save, so it is still unchecked. Try again.')
+    setError("That didn't save. Try again.")
     setVerified((current) => {
       const rolled = new Set(current)
       for (const id of ids) rolled.delete(id)
@@ -136,11 +142,11 @@ export function CheckClient({
       })
       if (!response.ok) {
         setVerified((current) => new Set([...current, ...ids]))
-        setError('Could not undo that. Your questions are still marked checked.')
+        setError("Couldn't undo that. Try again.")
       }
     } catch {
       setVerified((current) => new Set([...current, ...ids]))
-      setError('Could not undo that. Your questions are still marked checked.')
+      setError("Couldn't undo that. Try again.")
     }
   }, [bulkUndo, worksheetId])
 
@@ -209,7 +215,7 @@ export function CheckClient({
         {bulkUndo && (
           <p role="status" className="mt-3 flex flex-wrap items-center gap-x-2 text-sm">
             <span className="text-muted">
-              {bulkUndo.length} {bulkUndo.length === 1 ? 'question' : 'questions'} accepted.
+              {bulkUndo.length} {bulkUndo.length === 1 ? 'question' : 'questions'} accepted
             </span>
             <button
               type="button"
@@ -231,8 +237,8 @@ export function CheckClient({
         <div className="mt-4 pt-4">
           <ReportButton
             target={{kind: 'worksheet', worksheetId}}
-            label="Something is wrong with this whole worksheet"
-            placeholder="Missing questions, wrong pages, numbering off?"
+            label="Report a problem with this worksheet"
+            placeholder="Missing questions, wrong pages"
           />
         </div>
       </div>
@@ -243,7 +249,7 @@ export function CheckClient({
   if (question.printedNumber !== null) label = question.printedNumber
 
   return (
-    <div className="space-y-4">
+    <div ref={top} className="space-y-4">
       <div className="flex items-center justify-between text-sm">
         <span className="text-muted tabular-nums">
           {done} of {questions.length} checked
@@ -273,7 +279,7 @@ export function CheckClient({
         </p>
       )}
 
-      <article key={question.id} className="card turn-in space-y-4 p-5 sm:p-6">
+      <article key={question.id} className="card turn-in space-y-4 p-5 max-md:min-h-64 sm:p-6">
         <div className="flex items-start gap-3">
           <span className="w-5 shrink-0 font-semibold tabular-nums">{label}</span>
           <div className="min-w-0 flex-1">
@@ -281,7 +287,7 @@ export function CheckClient({
               {reflowText(question.promptText)}
             </p>
             {question.pageNumber !== null && (
-              <p className="hint mt-1">Read from page {question.pageNumber}.</p>
+              <p className="hint mt-1">Page {question.pageNumber}</p>
             )}
           </div>
           {verified.has(question.id) && (
@@ -295,7 +301,7 @@ export function CheckClient({
         {question.choices.length > 0 && (
           <ul className="space-y-1.5 pl-8">
             {question.choices.map((choice) => (
-              <li key={choice.label} className="flex gap-2 text-sm">
+              <li key={choice.label} className="flex gap-2">
                 <span className="w-5 shrink-0 font-medium text-muted">{choice.label}</span>
                 <span className="text-pretty">{choice.text}</span>
               </li>
@@ -305,7 +311,7 @@ export function CheckClient({
 
         {question.concerns.length > 0 && (
           <div className="rounded-xl border border-accent/40 bg-accent/5 px-3 py-2 text-sm">
-            <p className="font-medium">Worth a closer look</p>
+            <p className="font-medium">Check this one</p>
             <ul className="mt-1 space-y-0.5 text-muted">
               {question.concerns.map((concern) => (
                 <li key={concern}>{concern}</li>
@@ -329,44 +335,47 @@ export function CheckClient({
               >
                 {question.duplicateOf.worksheetTitle}
               </Link>
-              . Keeping both means reviewing it twice; that is fine if you meant to.
+              . If you keep both, you&apos;ll review it twice.
             </p>
           </div>
         )}
       </article>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="thumb-bar flex flex-wrap gap-2 max-md:-mx-6 max-md:border-t max-md:border-rule max-md:px-6 max-md:py-3">
         <button
           type="button"
           onClick={() => void accept()}
           disabled={saving}
-          className="btn btn-primary"
+          className="btn btn-primary touch-manipulation"
         >
           Looks right
         </button>
         <Link
           href={'/worksheets/' + worksheetId + '/edit?focus=' + question.id}
-          className="btn btn-secondary"
+          className="btn btn-secondary max-md:w-auto max-md:flex-1 max-md:whitespace-nowrap"
         >
           Something&rsquo;s wrong
         </Link>
         <button
           type="button"
           onClick={() => advance()}
-          className="btn btn-secondary"
+          className="btn btn-secondary touch-manipulation max-md:w-auto max-md:px-6"
         >
           Skip
         </button>
       </div>
 
-      <p className="hint" aria-live="polite">
-        Press <kbd>Y</kbd> to accept, arrow keys to move. {remaining} left to check.
+      <p className="hint max-md:hidden">
+        <kbd>Y</kbd> to accept, arrow keys to move
+      </p>
+      <p className="sr-only" aria-live="polite">
+        {remaining} left to check
       </p>
 
       {bulkUndo ? (
         <p role="status" className="flex flex-wrap items-center gap-x-2 text-sm">
           <span className="text-muted">
-            {bulkUndo.length} {bulkUndo.length === 1 ? 'question' : 'questions'} accepted.
+            {bulkUndo.length} {bulkUndo.length === 1 ? 'question' : 'questions'} accepted
           </span>
           <button
             type="button"
@@ -412,8 +421,8 @@ export function CheckClient({
       <div className="pt-4">
         <ReportButton
           target={{kind: 'worksheet', worksheetId}}
-          label="Something is wrong with this whole worksheet"
-          placeholder="Missing questions, wrong pages, numbering off?"
+          label="Report a problem with this worksheet"
+          placeholder="Missing questions, wrong pages"
         />
       </div>
     </div>

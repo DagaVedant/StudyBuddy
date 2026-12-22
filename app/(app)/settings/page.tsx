@@ -40,7 +40,7 @@ export default async function SettingsPage() {
   return (
     <main className="mx-auto w-full max-w-2xl px-6 py-10">
       <div className="mb-8">
-        <PageHead title="How StudyBuddy thinks" />
+        <PageHead title="Settings" />
       </div>
 
       <SettingsClient
@@ -53,15 +53,11 @@ export default async function SettingsPage() {
         }}
       />
 
-      <section aria-labelledby="profile-heading" className="mt-8">
-        <h2 id="profile-heading" className="mb-4 border-b border-fg/20 pb-2 text-lg font-semibold">
-          Your profile
+      <section aria-labelledby="profile-heading" className="mt-10">
+        <h2 id="profile-heading" className="mb-3 text-lg font-semibold">
+          Profile
         </h2>
-        <p className="hint text-pretty">
-          Your display name, username and picture, with how much you have got
-          through so far.
-        </p>
-        <Link href="/profile" className="btn btn-secondary mt-3 sm:w-auto sm:px-6">
+        <Link href="/profile" className="btn btn-secondary sm:w-auto sm:px-6">
           Open your profile
         </Link>
       </section>

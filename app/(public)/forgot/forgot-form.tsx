@@ -19,8 +19,7 @@ export default function ForgotForm({mailReady}: {mailReady: boolean}) {
           role="status"
           className="mt-6 rounded-xl border border-caution/40 bg-caution/10 px-3 py-2 text-sm text-pretty text-caution"
         >
-          This site cannot send email yet, so password reset by email does not work.
-          Ask the person who runs StudyBuddy to set it up.
+          Password reset isn&apos;t working yet because this site can&apos;t send email.
         </p>
         <p className="hint mt-6">
           Remembered it?{' '}
@@ -35,9 +34,7 @@ export default function ForgotForm({mailReady}: {mailReady: boolean}) {
   return (
     <FormSheet title="Forgot your password">
       <p className="hint text-pretty">
-        Give us the address you signed up with and we will email you a link to set a
-        new one. This also works if you have only ever signed in with Google and want
-        a password as well.
+        We&apos;ll email you a link to set a new one
       </p>
 
       {state.error && (
@@ -72,7 +69,7 @@ export default function ForgotForm({mailReady}: {mailReady: boolean}) {
           </div>
 
           <button type="submit" className="btn btn-primary" disabled={pending}>
-            {pending ? 'Sending…' : 'Email me a link'}
+            {pending ? 'Sending...' : 'Email me a link'}
           </button>
         </form>
       )}

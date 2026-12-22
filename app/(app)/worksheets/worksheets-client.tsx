@@ -51,7 +51,7 @@ export function WorksheetTitle({
       const result = (await response.json()) as {error?: string; title?: string}
 
       if (!response.ok) {
-        let message = 'Could not rename that.'
+        let message = "Couldn't rename that. Try again."
         if (result.error) message = result.error
 
         throw new Error(message)
@@ -82,7 +82,7 @@ export function WorksheetTitle({
         <button
           type="button"
           aria-label={'Rename ' + current}
-          className="btn-compact shrink-0 rounded px-1.5 text-xs text-muted hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="btn-compact shrink-0 rounded px-1.5 text-sm text-muted hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           onClick={() => {
             setDraft(current)
             setEditing(true)
@@ -130,7 +130,7 @@ export function WorksheetTitle({
           disabled={saving}
           className="btn btn-secondary sm:w-auto sm:px-4"
         >
-          {saving ? 'Saving…' : 'Save'}
+          {saving ? 'Saving...' : 'Save'}
         </button>
         <button
           type="button"
@@ -179,12 +179,12 @@ export function DeleteWorksheetButton({
 
     try {
       const response = await fetchJson('/api/worksheets/' + worksheetId, {method: 'DELETE'})
-      if (!response.ok) throw new Error('Could not delete')
+      if (!response.ok) throw new Error('delete failed')
       closeDialog()
       router.refresh()
     } catch {
       setDeleting(false)
-      setError('Could not delete. Try again.')
+      setError("Couldn't delete it. Try again.")
     }
   }
 
@@ -193,7 +193,7 @@ export function DeleteWorksheetButton({
       <button
         type="button"
         aria-label={'Delete ' + title}
-        className="btn-compact rounded px-1.5 text-xs text-muted hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="btn-compact rounded px-1.5 text-sm text-muted hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         onClick={() => openDialog()}
       >
         Delete
@@ -212,9 +212,9 @@ export function DeleteWorksheetButton({
           <h2 id={titleId} className="text-lg font-semibold">
             Delete this worksheet?
           </h2>
-          <p className="hint mt-1 text-pretty">
-            <span className="font-medium text-fg">{title}</span> and everything tracked
-            from it will be gone for good.
+          <p className="mt-1 text-pretty">
+            <span className="font-medium">{title}</span>, its questions and your answers
+            will be deleted.
           </p>
         </div>
 
@@ -234,7 +234,7 @@ export function DeleteWorksheetButton({
             disabled={deleting}
             onClick={() => handleDelete()}
           >
-            {deleting ? 'Deleting…' : 'Delete'}
+            {deleting ? 'Deleting...' : 'Delete'}
           </button>
           <button
             ref={cancelRef}

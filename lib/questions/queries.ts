@@ -269,7 +269,7 @@ export async function checkReferences(
 }
 
 export function referenceError(field: string) {
-  if (field === 'pageId') return 'That page is not part of this worksheet.'
+  if (field === 'pageId') return "That page isn't part of this worksheet."
 
   return 'That topic no longer exists. Pick another one.'
 }

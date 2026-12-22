@@ -22,7 +22,7 @@ export async function PATCH(request: Request, {params}: Params) {
   const parsed = renameSchema.safeParse(await readJson(request))
   if (!parsed.success) {
     return NextResponse.json(
-      {error: 'A title has to be between 1 and 200 characters.'},
+      {error: "Use a title between 1 and 200 characters."},
       {status: 400},
     )
   }

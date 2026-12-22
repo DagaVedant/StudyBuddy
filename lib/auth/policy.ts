@@ -54,7 +54,7 @@ export function validateDob(input: string | Date | null | undefined): AgeCheck {
   }
 
   if (Number.isNaN(dob.getTime())) {
-    return {ok: false, dob: null, reason: 'That date of birth is not valid.'}
+    return {ok: false, dob: null, reason: "That date of birth isn't valid."}
   }
 
   const now = new Date()
@@ -66,7 +66,7 @@ export function validateDob(input: string | Date | null | undefined): AgeCheck {
   const age = ageInYears(dob, now)
 
   if (age > 120) {
-    return {ok: false, dob: null, reason: 'That date of birth is not valid.'}
+    return {ok: false, dob: null, reason: "That date of birth isn't valid."}
   }
 
   if (age < MIN_AGE_YEARS) {

@@ -6,7 +6,7 @@
   --fg: oklch(21% 0.014 62);
   --muted: oklch(43% 0.016 62);
   --surface: oklch(100% 0 0);
-  --wash: oklch(96% 0.014 240);
+  --wash: oklch(96.5% 0.004 78);
   --wash-strong: oklch(84.5% 0.025 78);
   --accent: oklch(42% 0.155 258);
 
@@ -41,8 +41,8 @@
   --settle: 400ms;
 
   --line: 2rem;
+  --tab-bar: 3.5rem;
   --paper-line: oklch(93.5% 0.018 240);
-  --desk-line: oklch(96.8% 0.01 240);
 
   --pencil: oklch(80% 0.155 84);
   --pencil-light: oklch(87% 0.14 92);
@@ -70,9 +70,6 @@
   --color-tint-butter: var(--tint-butter);
   --font-sans: var(--font-work-sans), ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: var(--font-fugaz-one), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-space-mono), ui-monospace, SFMono-Regular, Menlo,
-    Consolas, monospace;
 
   --radius-sm: var(--radius);
   --radius-lg: var(--radius-lg);
@@ -83,12 +80,6 @@
 @layer base {
   body {
     background-color: var(--bg);
-    background-image: linear-gradient(
-      to bottom,
-      transparent calc(100% - 1px),
-      var(--desk-line) calc(100% - 1px)
-    );
-    background-size: 100% var(--line);
     color: var(--fg);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -97,21 +88,21 @@
 
 @layer components {
   .field {
-    @apply min-h-11 w-full bg-wash px-3 py-2.5 text-fg outline-none
-      placeholder:text-muted;
+    @apply min-h-11 w-full border border-rule bg-surface px-3 py-2.5 text-fg
+      outline-none placeholder:text-muted;
 
     border-radius: var(--radius);
-    transition: background-color var(--quick) var(--ease-ink),
+    transition: border-color var(--quick) var(--ease-ink),
       box-shadow var(--quick) var(--ease-ink);
   }
 
   .field:hover {
-    background: var(--wash-strong);
+    border-color: var(--rule-heavy);
   }
 
   .field:focus-visible {
-    background: var(--surface);
-    box-shadow: 0 0 0 2px var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
   }
 
   .btn {
@@ -136,6 +127,35 @@
 
   .inset-safe-bottom {
     padding-bottom: max(0.25rem, env(safe-area-inset-bottom));
+  }
+
+  @media (width < 48rem) {
+    html:has(.tab-bar) {
+      scroll-padding-bottom: calc(var(--tab-bar) + env(safe-area-inset-bottom));
+    }
+
+    body:has(.tab-bar) {
+      padding-bottom: calc(var(--tab-bar) + env(safe-area-inset-bottom));
+    }
+
+    .tab-bar {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 10;
+      padding-bottom: env(safe-area-inset-bottom);
+      border-top: 1px solid var(--rule);
+      background: var(--bg);
+      view-transition-name: tab-bar;
+    }
+  }
+
+  @media (width < 48rem) and (height >= 40rem) {
+    .thumb-bar {
+      position: sticky;
+      bottom: calc(var(--tab-bar) + env(safe-area-inset-bottom));
+      z-index: 1;
+      background: var(--surface);
+    }
   }
 
   .btn-compact {
@@ -453,14 +473,20 @@
   z-index: 2;
 }
 
+::view-transition-group(tab-bar) {
+  z-index: 3;
+}
+
+::view-transition-old(tab-bar) {
+  display: none;
+}
+
+::view-transition-new(tab-bar) {
+  animation: none;
+}
+
 ::view-transition-old(.page-turn) {
   background-color: var(--bg);
-  background-image: linear-gradient(
-    to bottom,
-    transparent calc(100% - 1px),
-    var(--desk-line) calc(100% - 1px)
-  );
-  background-size: 100% var(--line);
   box-shadow: 0 0 32px color-mix(in oklch, var(--fg) 22%, transparent);
   transform-origin: left 45vh;
   animation: page-turn 520ms cubic-bezier(0.45, 0, 0.6, 0.6) both;

@@ -76,8 +76,8 @@ export default async function CheckPage({params}: Params) {
   })
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-6 py-10">
-      <h1 className="text-balance font-display text-3xl leading-tight">
+    <main className="mx-auto w-full max-w-3xl px-6 py-10 max-md:py-4">
+      <h1 className="text-balance font-semibold tracking-tight text-3xl leading-tight">
         <WrittenWords text="Check your questions" delay={300} />
       </h1>
       <p className="hint mb-6">{worksheet.title}</p>
@@ -86,9 +86,7 @@ export default async function CheckPage({params}: Params) {
         <div className="mb-6 rounded-xl border border-caution/40 bg-caution/10 px-3 py-2 text-sm text-caution">
           <p role="alert">
             {worksheet.classificationError}{' '}
-            {canSortHere
-              ? 'Until they are sorted, your answers still count; they just will not show up by topic.'
-              : 'Your answers still count once you mark this worksheet; they just will not show up sorted by topic.'}
+            Your answers still count, but they won&apos;t show up by topic.
           </p>
 
           {canSortHere && (

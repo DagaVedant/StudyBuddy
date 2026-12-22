@@ -189,7 +189,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error:
-            'The model that writes these could not take this on right now. Try again shortly.',
+            "Couldn't write that. Try again in a few minutes.",
         },
         {status: 409},
       )
@@ -197,13 +197,13 @@ export async function POST(request: Request) {
 
     if (error instanceof ProviderRefused) {
       return NextResponse.json(
-        {error: 'The model declined to answer this one.'},
+        {error: "The AI wouldn't answer this one."},
         {status: 422},
       )
     }
 
     return NextResponse.json(
-      {error: 'Could not generate an explanation. Try again.'},
+      {error: "Couldn't write an explanation. Try again."},
       {status: 502},
     )
   }

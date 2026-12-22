@@ -33,7 +33,7 @@ export function GeneratePracticeButton({topicId}: {topicId: string}) {
 
       if (!response.ok) {
         let problem = body.error
-        if (!problem) problem = 'Could not write practice questions. Try again.'
+        if (!problem) problem = "Couldn't write practice questions. Try again."
         throw new Error(problem)
       }
 
@@ -43,7 +43,7 @@ export function GeneratePracticeButton({topicId}: {topicId: string}) {
       let word = 'questions'
       if (created === 1) word = 'question'
 
-      setMessage(created + ' new ' + word + ' added to your review queue.')
+      setMessage(created + ' new ' + word + ' added to your review')
       router.refresh()
     } catch (cause) {
       setMessage((cause as Error).message)
@@ -53,10 +53,9 @@ export function GeneratePracticeButton({topicId}: {topicId: string}) {
   }
 
   let buttonText = 'Write me practice questions'
-  if (busy) buttonText = 'Writing…'
+  if (busy) buttonText = 'Writing...'
 
-  let hint =
-    'Four new questions on this topic, written by a model and dropped into your review queue.'
+  let hint = 'Adds 4 AI-written questions to your review'
   if (message) hint = message
 
   return (
@@ -67,7 +66,7 @@ export function GeneratePracticeButton({topicId}: {topicId: string}) {
         onClick={() => {
           generate()
         }}
-        className="card px-3 py-1.5 text-sm hover:border-accent hover:bg-accent/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+        className="btn btn-secondary sm:w-auto"
       >
         {buttonText}
       </button>

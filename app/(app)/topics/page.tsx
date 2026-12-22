@@ -27,7 +27,7 @@ export default async function TopicsPage() {
 
   return (
     <main className="w-full px-4 py-8 sm:px-6">
-      <nav aria-label="Breadcrumb" className="mb-4 text-sm">
+      <nav aria-label="Breadcrumb" className="mb-4 text-sm max-md:hidden">
         <Link href="/dashboard" className="btn-compact text-muted hover:text-fg">
           Dashboard
         </Link>
@@ -38,9 +38,7 @@ export default async function TopicsPage() {
       </div>
 
       {rows.length === 0 && (
-        <p className="card p-5 text-sm text-muted sm:p-6">
-          No topics have been set up yet.
-        </p>
+        <p>No topics yet</p>
       )}
 
       {rows.length > 0 && (

@@ -148,25 +148,23 @@ export default async function WorksheetsPage({
     if (query) {
       emptyMessage = (
         <>
-          Nothing matches “{query}”.{' '}
+          No worksheets match &quot;{query}&quot;.{' '}
           <Link href="/worksheets" className="text-accent">
-            Show all worksheets
+            Show all
           </Link>
-          .
         </>
       )
     } else if (cursor) {
       emptyMessage = (
         <>
-          Nothing older to show.{' '}
+          No older worksheets.{' '}
           <Link href="/worksheets" className="text-accent">
             Back to the newest
           </Link>
-          .
         </>
       )
     } else {
-      emptyMessage = 'Nothing uploaded yet. Your worksheets will appear here once you add one.'
+      emptyMessage = 'No worksheets yet'
     }
   }
 
@@ -178,7 +176,7 @@ export default async function WorksheetsPage({
         </Link>
       </PageHead>
 
-      <form method="get" role="search" className="mb-6 mt-4 flex flex-col gap-2 sm:flex-row">
+      <form method="get" role="search" className="mb-6 mt-4 flex gap-2">
         <label className="sr-only" htmlFor="worksheet-search">
           Search your worksheets by title
         </label>
@@ -187,24 +185,22 @@ export default async function WorksheetsPage({
           type="search"
           name="q"
           defaultValue={query}
-          placeholder="Search by title…"
+          placeholder="Search by title"
           autoComplete="off"
-          className="field sm:max-w-xs"
+          className="field min-w-0 flex-1 sm:max-w-xs"
         />
-        <button type="submit" className="btn btn-secondary sm:w-auto sm:px-4">
+        <button type="submit" className="btn btn-secondary w-auto">
           Search
         </button>
         {query && (
-          <Link href="/worksheets" className="btn btn-secondary sm:w-auto sm:px-4">
+          <Link href="/worksheets" className="btn btn-secondary w-auto">
             Clear
           </Link>
         )}
       </form>
 
       {emptyMessage ? (
-        <p className="card p-5 text-sm text-muted sm:p-6">
-          {emptyMessage}
-        </p>
+        <p>{emptyMessage}</p>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {rows.map((sheet) => {
@@ -220,16 +216,21 @@ export default async function WorksheetsPage({
             let statusLabel = STATUS_LABEL[sheet.status]
             if (!statusLabel) statusLabel = sheet.status
 
+            if (sheet.status === 'ready' && sheet.markedCount === 0) {
+              statusStyle = 'text-accent'
+              statusLabel = 'Not marked'
+            }
+
             return (
               <li
                 key={sheet.id}
-                className="card flex flex-col overflow-hidden"
+                className="card flex overflow-hidden sm:flex-col"
               >
                 <Link
                   href={href}
-                  className="block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="block shrink-0 border-rule max-sm:w-24 max-sm:border-r focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
-                  <div className="aspect-4/3 overflow-hidden bg-bg">
+                  <div className="overflow-hidden bg-bg max-sm:h-full sm:aspect-4/3">
                     {thumbnail && (
                       /* eslint-disable-next-line @next/next/no-img-element */
                       <img
@@ -238,7 +239,7 @@ export default async function WorksheetsPage({
                         loading="lazy"
                         width={400}
                         height={300}
-                        className="size-full object-cover object-top"
+                        className="size-full object-cover object-top max-sm:h-32"
                       />
                     )}
                     {!thumbnail && (
@@ -249,7 +250,7 @@ export default async function WorksheetsPage({
                   </div>
                 </Link>
 
-                <div className="flex flex-1 flex-col p-3">
+                <div className="flex min-w-0 flex-1 flex-col p-3">
                   <WorksheetTitle
                     worksheetId={sheet.id}
                     title={sheet.title}
@@ -293,7 +294,7 @@ export default async function WorksheetsPage({
                   )}
 
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-3">
-                    <span className={'text-xs font-medium ' + statusStyle}>
+                    <span className={'text-sm font-medium ' + statusStyle}>
                       {statusLabel}
                     </span>
                     <div className="ml-auto flex items-center gap-3">

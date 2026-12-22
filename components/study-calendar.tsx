@@ -103,8 +103,6 @@ export function StudyCalendar({
   }
 
   let studied = days.length
-  let total = 0
-  for (let day of days) total = total + day.total
   let best = bestRun(days)
 
   let weekdays = []
@@ -179,22 +177,14 @@ export function StudyCalendar({
     legend.push(<span key={fill} className={'size-[14px] rounded-[2px] ' + fill} />)
   }
 
-  let streakWord = 'days'
-  if (streak === 1) streakWord = 'day'
-
-  let bestWord = 'days'
-  if (best === 1) bestWord = 'day'
-
-  let questionWord = 'questions'
-  if (total === 1) questionWord = 'question'
+  let summary = 'Studied ' + studied + ' days'
+  if (studied === 1) summary = 'Studied 1 day'
+  if (best > 1) summary = summary + ', longest run ' + best + ' days'
+  if (streak > 1) summary = summary + ', ' + streak + ' in a row now'
 
   return (
     <div>
-      <dl className="mb-5 flex flex-wrap gap-x-10 gap-y-3">
-        <Figure label="Current run" value={streak} unit={streakWord} />
-        <Figure label="Best run" value={best} unit={bestWord} />
-        <Figure label="Days studied" value={studied} unit={'of ' + weeks * 7} />
-      </dl>
+      <p className="mb-4 tabular-nums">{summary}</p>
 
       <div className="-mx-1 overflow-x-auto px-1 pb-1">
         <div className="flex min-w-max gap-1.5">
@@ -212,44 +202,18 @@ export function StudyCalendar({
         </div>
       </div>
 
-      <p className="sr-only">
-        You have studied on {studied} of the last {weeks * 7} days, {total}{' '}
-        {questionWord} in total. Your current run is {streak} {streakWord} and your
-        best run in this period is {best} {bestWord}.
-      </p>
-
       <div
         aria-hidden="true"
         className="mt-2 flex items-center justify-start gap-1.5"
       >
-        <span className="text-xs text-muted">
-          Lighter
+        <span className="text-sm text-muted">
+          Fewer
         </span>
         {legend}
-        <span className="text-xs text-muted">
-          Heavier
+        <span className="text-sm text-muted">
+          More questions
         </span>
       </div>
-    </div>
-  )
-}
-
-function Figure({
-  label,
-  value,
-  unit,
-}: {
-  label: string
-  value: number
-  unit: string
-}) {
-  return (
-    <div>
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="font-display text-2xl tabular-nums">
-        {value}{' '}
-        <span className="font-sans text-sm text-muted">{unit}</span>
-      </dd>
     </div>
   )
 }

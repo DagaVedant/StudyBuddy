@@ -42,7 +42,7 @@ export default function AgeGatePage() {
       window.location.assign('/dashboard')
     } catch {
       setError(
-        'Your date of birth was saved, but your session did not refresh. Sign out and back in to continue.',
+        'Your date of birth was saved. Sign out and back in to continue.',
       )
       setPending(false)
     }
@@ -52,11 +52,11 @@ export default function AgeGatePage() {
 
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-6 py-12">
-      <h1 className="font-display text-3xl leading-tight">
-        <WrittenWords text="One more thing" delay={300} />
+      <h1 className="font-semibold tracking-tight text-3xl leading-tight">
+        <WrittenWords text="Your date of birth" delay={300} />
       </h1>
       <p className="hint">
-        We need your date of birth. StudyBuddy is for people {MIN_AGE_YEARS} and older.
+        You have to be {MIN_AGE_YEARS} or older to use StudyBuddy
       </p>
 
       {error && (
@@ -85,7 +85,7 @@ export default function AgeGatePage() {
         </div>
 
         <button type="submit" className="btn btn-primary" disabled={pending}>
-          {pending ? 'Saving…' : 'Continue'}
+          {pending ? 'Saving...' : 'Continue'}
         </button>
       </form>
     </main>

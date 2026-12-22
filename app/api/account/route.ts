@@ -42,7 +42,7 @@ async function deleteRoot(request: Request) {
 
   if (typed !== account.email.toLowerCase()) {
     return NextResponse.json(
-      {error: 'That is not the email on this account.'},
+      {error: "That's not the email on this account."},
       {status: 400},
     )
   }

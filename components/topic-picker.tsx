@@ -128,7 +128,7 @@ export function TopicPicker({
         onClick={() => commit(topic)}
       >
         <span className="block truncate font-medium">{topic.name}</span>
-        <span className="block truncate text-xs text-muted">{topic.path}</span>
+        <span className="block truncate text-sm text-muted">{topic.path}</span>
       </div>,
     )
   }
@@ -173,7 +173,7 @@ export function TopicPicker({
           aria-activedescendant={activeId}
           autoComplete="off"
           spellCheck={false}
-          placeholder="Search topics, e.g. triangles…"
+          placeholder="Search topics"
           className="field"
           value={query}
           onFocus={() => setOpen(true)}
@@ -212,7 +212,7 @@ export function TopicPicker({
         <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-xl bg-surface shadow-lg">
           {results.length === 0 && (
             <p className="px-3 py-2 text-sm text-muted">
-              No topic matches that. Try a broader word, or leave it unset.
+              No topics match
             </p>
           )}
 

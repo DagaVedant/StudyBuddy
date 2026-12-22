@@ -55,7 +55,7 @@ export default async function StatusPage({
   if (sample && worksheet.status === 'awaiting_review' && found.length > 0) {
     return (
       <main className="mx-auto w-full max-w-5xl px-5 py-10 sm:py-14">
-        <h1 className="text-balance font-display text-3xl leading-tight">
+        <h1 className="text-balance font-semibold tracking-tight text-3xl leading-tight">
           <WrittenWords text="Working on it" delay={300} />
         </h1>
 
@@ -113,22 +113,25 @@ export default async function StatusPage({
 
   if (stalled) {
     progressNote =
-      'This upload did not finish, so nothing is reading it. Add its questions by hand, or upload it again.'
+      "This upload didn't finish. Upload it again, or add its questions by hand."
   } else if (stillReading) {
     let noun = 'questions'
     if (found.length === 1) noun = 'question'
 
-    progressNote = 'Reading your worksheet. ' + found.length + ' ' + noun + ' found so far.'
+    progressNote = 'Reading your worksheet, ' + found.length + ' ' + noun + ' found'
   } else if (phase === 'classifying') {
-    progressNote = 'Sorting the questions into topics.'
+    progressNote = 'Sorting the questions into topics'
   } else {
-    progressNote =
-      'Checking every question was picked up, and going back over anything that was missed.'
+    progressNote = 'Checking for missed questions'
+  }
+
+  if (!stalled && depth.pending > 1) {
+    progressNote = progressNote + '. ' + depth.pending + ' worksheets are ahead of yours.'
   }
 
   return (
     <main className="mx-auto w-full max-w-5xl px-5 py-10 sm:py-14">
-      <h1 className="text-balance font-display text-3xl leading-tight">
+      <h1 className="text-balance font-semibold tracking-tight text-3xl leading-tight">
         <WrittenWords text={failed ? 'Something went wrong' : 'Working on it'} delay={300} />
       </h1>
 
@@ -138,7 +141,7 @@ export default async function StatusPage({
           <p className="mt-6 rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">
             {jobError}
             {worksheet.tierUsed === 'trial' &&
-              ' This worksheet was not counted against your trial.'}
+              " This didn't use up a trial worksheet."}
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <Link
@@ -163,14 +166,9 @@ export default async function StatusPage({
 
           <p aria-live="polite" className="mt-3 text-pretty">
             {progressNote}
-            {depth.pending > 1 && ' ' + depth.pending + ' worksheets ahead of yours.'}
           </p>
 
-          <p className="hint text-pretty">
-            This page updates itself every minute. Safe to close: the
-            worksheet keeps going, and it will be on your dashboard when it
-            is done.
-          </p>
+          {!stalled && <p className="hint text-pretty">You can close this page</p>}
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             {stalled && <GoManualButton worksheetId={id} />}

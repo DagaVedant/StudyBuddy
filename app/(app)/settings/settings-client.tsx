@@ -31,23 +31,16 @@ export default function SettingsClient({
   showCloud,
   trialOnCloud,
 }: Props) {
-  let afterTrial =
-    'When it is used up nothing changes except the reading: you add questions yourself.'
+  let afterTrial = 'After that, you type in questions yourself.'
   if (showCloud) {
-    afterTrial =
-      'When it is used up nothing changes except the reading: you add questions ' +
-      'yourself, or connect your own provider below and there is no cap at all.'
+    afterTrial = 'After that, type in questions yourself or add your own API key.'
   }
 
   let whereTrialRuns =
-    'Nothing is set up to read trial uploads on this deployment right now, so ' +
-    'they are not read for you. You can still add questions by hand.'
+    "Uploads can't be read automatically right now. You can still add questions by hand."
   if (trialOnCloud) {
     whereTrialRuns =
-      'Trial uploads are read by a hosted model on its provider\'s free tier. Pages ' +
-      'are kept only while the job runs. That provider may use them to improve its ' +
-      'own models.'
-    if (showCloud) whereTrialRuns = whereTrialRuns + ' Your own provider below does not.'
+      'During the trial, the company running the AI model may use your pages to improve it.'
   }
 
   const router = useRouter()
@@ -104,7 +97,7 @@ export default function SettingsClient({
         message?: string
       }
       if (!response.ok) {
-        let message = 'Could not save that.'
+        let message = "Couldn't save that. Try again."
         if (result.error) message = result.error
 
         throw new Error(message)
@@ -149,13 +142,13 @@ export default function SettingsClient({
       )
 
       if (!response.ok) {
-        let message = 'Could not remove that.'
+        let message = "Couldn't remove that. Try again."
 
         try {
           const detail = (await response.json()) as {error?: string}
           if (detail.error) message = detail.error
         } catch {
-          message = 'Could not remove that.'
+          message = "Couldn't remove that. Try again."
         }
 
         throw new Error(message)
@@ -185,32 +178,26 @@ export default function SettingsClient({
       )}
 
       <section aria-labelledby="trial-heading">
-        <h2 id="trial-heading" className="mb-4 border-b border-fg/20 pb-2 text-lg font-semibold">
+        <h2 id="trial-heading" className="mb-3 text-lg font-semibold">
           Free trial
         </h2>
-        <p className="hint text-pretty">
+        <p className="text-pretty">
           <span className="tabular-nums">{trial.worksheetsRemaining}</span>{' '}
           {trial.worksheetsRemaining === 1 ? 'worksheet' : 'worksheets'} and{' '}
           <span className="tabular-nums">{trial.explanationsRemaining}</span>{' '}
-          {explanationWord} left. This is a one-time allowance, not monthly. A
-          worksheet counts once no matter how many pages are in it.{' '}
-          {afterTrial}
+          {explanationWord} left. {afterTrial}
         </p>
-        <p className="hint text-pretty">
-          {whereTrialRuns}
-        </p>
+        <p className="mt-2 text-pretty">{whereTrialRuns}</p>
       </section>
 
       {showCloud && (
       <section aria-labelledby="cloud-heading">
-        <h2 id="cloud-heading" className="mb-4 border-b border-fg/20 pb-2 text-lg font-semibold">
+        <h2 id="cloud-heading" className="mb-3 text-lg font-semibold">
           Your own API key
         </h2>
-        <p className="hint text-pretty">
-          Best extraction quality. You pay your provider directly. Your key is
-          encrypted before it is stored and is never shown to you or anyone
-          else again; the server decrypts it to call your provider each time it
-          processes one of your worksheets.
+        <p className="text-pretty">
+          No worksheet limit. You pay the provider directly, and we store the key
+          encrypted.
         </p>
 
         {cloud ? (
@@ -280,9 +267,6 @@ export default function SettingsClient({
                 value={apiKey}
                 onChange={(event) => setApiKey(event.target.value)}
               />
-              <p className="hint text-pretty">
-                At least 10 characters. Paste the full key from your provider.
-              </p>
             </div>
 
             <div>
@@ -300,8 +284,7 @@ export default function SettingsClient({
                 onChange={(event) => setModel(event.target.value)}
               />
               <p className="hint text-pretty">
-                Leave blank for {DEFAULT_CLOUD_MODEL[provider]}. It has to be a
-                model that can read images, or extraction will fail.
+                Optional. It has to be a model that can read images.
               </p>
             </div>
 
@@ -310,7 +293,7 @@ export default function SettingsClient({
               className="btn btn-primary sm:w-auto sm:px-6"
               disabled={busy || apiKey.trim().length < 10}
             >
-              {busy ? 'Saving…' : 'Save key'}
+              {busy ? 'Saving...' : 'Save key'}
             </button>
           </form>
         )}
@@ -358,13 +341,13 @@ export function DeleteAccount({email}: {email: string}) {
       })
 
       if (!response.ok) {
-        let message = 'Could not delete the account'
+        let message = "Couldn't delete the account. Try again."
 
         try {
           const detail = (await response.json()) as {error?: string}
           if (detail.error) message = detail.error
         } catch {
-          message = 'Could not delete the account'
+          message = "Couldn't delete the account. Try again."
         }
 
         throw new Error(message)
@@ -373,23 +356,19 @@ export function DeleteAccount({email}: {email: string}) {
       window.location.href = '/'
     } catch (cause) {
       setDeleting(false)
-      setError(cause instanceof Error ? cause.message : 'Could not delete the account')
+      setError(cause instanceof Error ? cause.message : "Couldn't delete the account. Try again.")
     }
   }
 
   return (
-    <section id="delete-account" aria-labelledby="danger-heading" className="mt-8 scroll-mt-4">
-      <h2 id="danger-heading" className="mb-4 border-b border-fg/20 pb-2 text-lg font-semibold">
+    <section id="delete-account" aria-labelledby="danger-heading" className="mt-10 scroll-mt-4">
+      <h2 id="danger-heading" className="mb-3 text-lg font-semibold">
         Delete your account
       </h2>
-      <p className="hint text-pretty">
-        Removes your worksheets, the pages we stored for them, every answer you
-        have marked, and your review schedule. This cannot be undone.
-      </p>
 
       <button
         type="button"
-        className="btn btn-secondary mt-3 text-danger sm:w-auto sm:px-6"
+        className="btn btn-secondary text-danger sm:w-auto sm:px-6"
         onClick={() => {
           setTyped('')
           setError(null)
@@ -408,10 +387,9 @@ export function DeleteAccount({email}: {email: string}) {
         <h3 id={titleId} className="text-lg font-semibold">
           Delete this account?
         </h3>
-        <p className="hint mt-1 text-pretty">
-          Everything goes: your worksheets and their pages, every question and
-          every answer you have marked, your review schedule, and any API key you
-          have saved. Nothing here can be restored afterwards.
+        <p className="mt-2 text-pretty">
+          This deletes your worksheets, answers, review schedule and saved API keys.
+          You can&apos;t undo it.
         </p>
 
         <label className="label mt-4 block" htmlFor={confirmId}>
@@ -444,7 +422,7 @@ export function DeleteAccount({email}: {email: string}) {
             disabled={deleting || !matches}
             onClick={() => void remove()}
           >
-            {deleting ? 'Deleting…' : 'Delete everything'}
+            {deleting ? 'Deleting...' : 'Delete everything'}
           </button>
           <button
             ref={keepRef}

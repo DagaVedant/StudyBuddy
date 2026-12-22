@@ -108,15 +108,14 @@ async function postIdComplete(_request: Request, {params}: {params: Promise<Reco
     }
 
     let message =
-      'Your free reads are used up. Nothing else changes: StudyBuddy stays free. ' +
-      'Add this one\'s questions by hand, or connect your own AI provider in ' +
-      'settings and upload it again.'
+      "You've used your free worksheets. Add this one's questions by hand, or add " +
+      'an API key in settings and upload it again.'
 
     if (tier === 'trial') {
       message =
-        'Nothing is set up to read worksheets on this deployment right now, so this ' +
-        'one was not counted against your trial. Add its questions by hand, or ' +
-        'connect your own AI provider in settings and upload it again.'
+        "Worksheets can't be read automatically right now. Add this one's questions by " +
+        "hand, or add an API key in settings and upload it again. It didn't use up a " +
+        'free worksheet.'
     }
 
     return NextResponse.json({
@@ -142,8 +141,8 @@ async function postIdComplete(_request: Request, {params}: {params: Promise<Reco
       tier: 'free',
       mode: 'manual',
       message:
-        'Another worksheet of yours is still being read. This one was not counted ' +
-        'against your trial: add its questions here, or come back once the first finishes.',
+        'Another worksheet of yours is still being read. Upload this one again when ' +
+        "it's done, or add its questions here. It didn't use up a free worksheet.",
       next: '/worksheets/' + worksheetId + '/edit',
     })
   }
@@ -161,9 +160,8 @@ async function postIdComplete(_request: Request, {params}: {params: Promise<Reco
         tier: 'free',
         mode: 'manual',
         message:
-          'The free model that reads worksheets is out of reads until midnight UTC, so ' +
-          'this one was not counted against your trial. Add its questions here, or ' +
-          'upload it again tomorrow.',
+          'Free reads are used up for today. Upload this one again tomorrow, or add its ' +
+          "questions here. It didn't use up a free worksheet.",
         next: '/worksheets/' + worksheetId + '/edit',
       })
     }
@@ -180,8 +178,8 @@ async function postIdComplete(_request: Request, {params}: {params: Promise<Reco
         tier: 'free',
         mode: 'manual',
         message:
-          'The free trial has hit its limit for today, so this one was not counted ' +
-          'against yours. Add its questions here, or come back tomorrow.',
+          'Free reads are used up for today. Upload this one again tomorrow, or add its ' +
+          "questions here. It didn't use up a free worksheet.",
         next: '/worksheets/' + worksheetId + '/edit',
       })
     }

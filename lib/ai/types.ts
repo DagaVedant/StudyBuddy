@@ -478,26 +478,26 @@ export const PROVIDER_COPY: Record<CloudProvider, ProviderCopy> = {
   anthropic: {
     label: 'Anthropic',
     keysAt: 'console.anthropic.com',
-    keyPlaceholder: 'sk-ant-…',
+    keyPlaceholder: 'sk-ant-...',
     note: 'Claude models.',
   },
   openai: {
     label: 'OpenAI',
     keysAt: 'platform.openai.com',
-    keyPlaceholder: 'sk-…',
+    keyPlaceholder: 'sk-...',
     note: 'GPT models.',
   },
   openrouter: {
     label: 'OpenRouter',
     keysAt: 'openrouter.ai/keys',
-    keyPlaceholder: 'sk-or-…',
-    note: 'One key reaches Claude, GPT, Gemini and open models. Pick any of them in the model box.',
+    keyPlaceholder: 'sk-or-...',
+    note: 'Claude, GPT, Gemini and open models.',
   },
   google: {
     label: 'Google Gemini',
     keysAt: 'aistudio.google.com/apikey',
-    keyPlaceholder: 'AIza…',
-    note: 'Gemini models. Has a free tier worth starting on.',
+    keyPlaceholder: 'AIza...',
+    note: 'Gemini models. Has a free tier.',
   },
 }
 

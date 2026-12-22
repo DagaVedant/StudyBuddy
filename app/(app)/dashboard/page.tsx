@@ -9,12 +9,10 @@ import {countExportableQuestions} from '@/lib/blooket'
 import {db} from '@/lib/db'
 import {getDistractorPatterns, getOverview, getRecentWorksheets, listUntaggedWorksheets, getStudyCalendar, getStudyStreak, getTopicStats} from '@/lib/dashboard'
 import {StudyCalendar} from '@/components/study-calendar'
-import {Callout, MarginNote, Note, SectionHead} from '@/components/note'
+import {Section} from '@/components/section'
 import {WrittenWords, writingTime} from '@/components/written-words'
-import {rankWeaknesses, summarize} from '@/lib/ranking'
-import {pathBySlug} from '@/lib/taxonomy'
-import {destination} from '@/lib/upload'
-
+import {rankWeaknesses} from '@/lib/ranking'
+import {destination, MIN_ATTEMPTS} from '@/lib/upload'
 
 export const metadata = {title: 'Dashboard · StudyBuddy'}
 
@@ -58,7 +56,7 @@ function Verdict({
     marked = weakest.topicName
     after = 'is your weakest topic right now'
   } else {
-    before = 'Nothing is due today, and no topic has enough evidence yet'
+    before = 'Nothing is due today'
   }
 
   let markedStart = WRITE_DELAY_MS + writingTime(before)
@@ -79,36 +77,15 @@ function Verdict({
 }
 
 function Empty({children}: {children: React.ReactNode}) {
-  return <p className="py-1 text-sm text-muted">{children}</p>
+  return <div className="text-muted">{children}</div>
 }
 
-function TrendArrow({trend}: {trend: string | null}) {
-  if (trend === null) return null
-
-  let glyph = '→'
-  let colour = 'text-muted'
-  let label = 'Holding steady'
-
-  if (trend === 'up') {
-    glyph = '↑'
-    colour = 'text-success'
-    label = 'Improving'
-  }
-
+function Trend({trend}: {trend: string | null}) {
+  if (trend === 'up') return <span className="text-sm text-success">improving</span>
   if (trend === 'down') {
-    glyph = '↓'
-    colour = 'text-danger'
-    label = 'Getting worse'
+    return <span className="text-sm text-danger">getting worse</span>
   }
-
-  return (
-    <>
-      <span aria-hidden="true" className={'text-sm ' + colour}>
-        {glyph}
-      </span>
-      <span className="sr-only">{label} since you started this topic.</span>
-    </>
-  )
+  return null
 }
 
 export default async function DashboardPage() {
@@ -119,7 +96,7 @@ export default async function DashboardPage() {
 
   const [
     overview,
-    rawStats,
+    stats,
     recent,
     distractors,
     exportable,
@@ -135,21 +112,7 @@ export default async function DashboardPage() {
     listUntaggedWorksheets(db, userId), canSortTopicsHere(db, userId),
   ])
 
-  const paths = pathBySlug()
-
-  let stats = []
-  for (let topic of rawStats) {
-    let path = paths.get(topic.topicPath)
-    if (!path) path = topic.topicName
-    stats.push({...topic, topicPath: path})
-  }
-
   const weakest = rankWeaknesses(stats).slice(0, 3)
-
-  let thin = 0
-  for (let topic of stats) {
-    if (!summarize(topic).ranked) thin++
-  }
   const hasData = overview.attemptsLogged > 0
 
   let layout = 'mt-8 max-w-3xl'
@@ -162,7 +125,7 @@ export default async function DashboardPage() {
     <main className="w-full px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
         <div className="max-w-2xl">
-          <h1 className="text-balance font-display text-3xl leading-tight sm:text-4xl">
+          <h1 className="text-balance font-semibold tracking-tight text-3xl leading-tight sm:text-4xl">
             <Verdict
               dueNow={overview.dueNow}
               weakest={weakest[0]}
@@ -185,21 +148,15 @@ export default async function DashboardPage() {
 
       <div className={layout}>
           {hasData && (
-            <div className="min-w-0 space-y-6">
-              <Note labelledBy="costing">
-                <SectionHead
-                  id="costing"
-                  title="What is costing you marks"
-                />
+            <div className="min-w-0 space-y-10">
+              <Section id="weakest" title="Weakest topics">
                 {weakest.length === 0 ? (
                   <Empty>
                     {untagged.length > 0 ? (
                       <>
                         {untagged.length === 1
-                          ? 'One of your worksheets '
-                          : untagged.length + ' of your worksheets '}
-                        finished without topics assigned, so nothing from{' '}
-                        {untagged.length === 1 ? 'it' : 'them'} can be ranked here.{' '}
+                          ? "1 worksheet isn't sorted into topics yet. "
+                          : untagged.length + " worksheets aren't sorted into topics yet. "}
                         {canSortHere ? (
                           <span className="mt-3 block">
                             <TopicSorter
@@ -225,14 +182,7 @@ export default async function DashboardPage() {
                         )}
                       </>
                     ) : (
-                      <>
-                        No topic has enough evidence yet.
-                        {thin > 0 &&
-                          ' ' +
-                          thin +
-                          (thin === 1 ? ' topic is' : ' topics are') +
-                          ' still building up data.'}
-                      </>
+                      <>Answer {MIN_ATTEMPTS} questions on a topic to see it here</>
                     )}
                   </Empty>
                 ) : (
@@ -253,14 +203,13 @@ export default async function DashboardPage() {
                                 ranked
                                 attempts={topic.attempts}
                               />
-                              <TrendArrow trend={topic.trend} />
+                              <Trend trend={topic.trend} />
                             </span>
                           </div>
-                          <p className="truncate text-xs text-muted">{topic.topicPath}</p>
                           <div className="mt-2">
                             <Meter accuracy={topic.accuracy} label={topic.topicName} />
                           </div>
-                          <p className="mt-1 text-xs tabular-nums text-muted">
+                          <p className="mt-1.5 text-sm tabular-nums text-muted">
                             {topic.wrong} missed of {topic.attempts}
                             {topic.unsure > 0 && ', ' + topic.unsure + ' unsure'}
                           </p>
@@ -269,59 +218,49 @@ export default async function DashboardPage() {
                     ))}
                   </ul>
                 )}
-              </Note>
+              </Section>
 
               {distractors.length > 0 && (
-                <Note labelledBy="reaching">
-                  <SectionHead
-                    id="reaching"
-                    title="Answers you keep reaching for"
-                  />
+                <Section id="repeated" title="Repeated wrong answers">
                   <ul>
                     {distractors.map((row) => (
                       <li key={row.questionId + '-' + row.choiceLabel} className="py-2">
-                        <p className="truncate text-sm">{row.promptText}</p>
-                        <p className="text-xs text-muted">
-                          Picked{' '}
-                          <span className="font-medium">
-                            {row.choiceLabel}. {row.choiceText}
-                          </span>{' '}
+                        <p className="truncate">{row.promptText}</p>
+                        <p className="text-sm text-muted">
+                          Picked {row.choiceLabel}. {row.choiceText}{' '}
                           <span className="tabular-nums">{row.timesChosen}</span> times
                         </p>
                       </li>
                     ))}
                   </ul>
-                </Note>
+                </Section>
               )}
             </div>
           )}
 
-        <div className="min-w-0 space-y-8">
-          <section aria-labelledby="lately" className="border-t border-rule pt-5">
-            <h2 id="lately" className="mb-2 text-lg font-semibold">
-              Lately
-            </h2>
+        <div className="min-w-0 space-y-10">
+          <Section id="recent" title="Recent worksheets">
             {recent.length === 0 ? (
               <Empty>Nothing uploaded yet</Empty>
             ) : (
-              <ul>
+              <ul className="-my-2.5">
                 {recent.map((sheet) => (
                   <li key={sheet.id} className="py-2.5">
                     <div className="flex items-baseline gap-3">
                       <Link
                         href={destination(sheet.id, sheet).href}
-                        className="min-w-0 flex-1 truncate text-sm text-accent max-sm:-my-3 max-sm:py-3"
+                        className="min-w-0 flex-1 truncate text-accent max-sm:-my-3 max-sm:py-3"
                       >
                         {sheet.title}
                       </Link>
                       {sheet.markedCount > 0 && (
-                        <span className="shrink-0 text-xs font-medium tabular-nums">
+                        <span className="shrink-0 text-sm font-medium tabular-nums">
                           {PERCENT.format(sheet.correctCount / sheet.markedCount)}
                         </span>
                       )}
                     </div>
 
-                    <p className="mt-0.5 flex flex-wrap gap-x-4 text-xs tabular-nums text-muted">
+                    <p className="mt-0.5 flex flex-wrap gap-x-4 text-sm tabular-nums text-muted">
                       <span>{WHEN.format(sheet.createdAt)}</span>
                       <span>
                         {sheet.questionCount}{' '}
@@ -331,7 +270,7 @@ export default async function DashboardPage() {
                     </p>
 
                     {sheet.topics.length > 0 && (
-                      <p className="mt-1 truncate text-xs text-muted">
+                      <p className="truncate text-sm text-muted">
                         {sheet.topics
                           .slice(0, 3)
                           .map((topic) => topic.topicName)
@@ -343,24 +282,16 @@ export default async function DashboardPage() {
                 ))}
               </ul>
             )}
-          </section>
+          </Section>
 
-        <MarginNote label="The record">
-          <p className="text-xs text-muted">
-            <span className="tabular-nums">{overview.worksheetsUploaded}</span>{' '}
-            {overview.worksheetsUploaded === 1 ? 'worksheet' : 'worksheets'},{' '}
-            <span className="tabular-nums">{overview.questionsTracked}</span> questions
-            tracked
-          </p>
-          {hasData && (
-            <div className="mt-3">
-              <StudyCalendar days={calendar} streak={streak} weeks={CALENDAR_WEEKS} />
-            </div>
-          )}
-        </MarginNote>
+        {hasData && (
+          <Section id="history" title="Study history">
+            <StudyCalendar days={calendar} streak={streak} weeks={CALENDAR_WEEKS} />
+          </Section>
+        )}
 
         {exportable > 0 && (
-          <Callout label="Play these in Blooket">
+          <Section id="blooket" title="Export to Blooket">
             <a
               href="/api/export/blooket"
               download
@@ -370,9 +301,9 @@ export default async function DashboardPage() {
             </a>
             <p className="hint">
               <span className="tabular-nums">{exportable}</span>{' '}
-              {exportable === 1 ? 'question' : 'questions'} to draw from
+              {exportable === 1 ? 'question' : 'questions'}
             </p>
-          </Callout>
+          </Section>
         )}
         </div>
       </div>

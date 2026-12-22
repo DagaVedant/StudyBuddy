@@ -74,7 +74,7 @@ export function AccuracyLabel({
   if (!ranked) {
     return (
       <span className="text-sm text-muted">
-        {attempts}/{MIN_ATTEMPTS} answered
+        {attempts} of {MIN_ATTEMPTS} answered
       </span>
     )
   }

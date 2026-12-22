@@ -53,12 +53,12 @@ export default async function ProfilePage() {
       />
 
       <div className="mx-auto w-full max-w-2xl px-4 pb-8 sm:px-6">
-        <section aria-labelledby="account-heading" className="mt-8">
-          <h2 id="account-heading" className="mb-4 border-b border-fg/20 pb-2 text-lg font-semibold">
+        <section aria-labelledby="account-heading" className="mt-10">
+          <h2 id="account-heading" className="mb-3 text-lg font-semibold">
             Account
           </h2>
 
-          <div className="mt-4 flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <form
               action={async () => {
                 'use server'

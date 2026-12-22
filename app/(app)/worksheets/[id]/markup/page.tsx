@@ -14,7 +14,7 @@ import MarkupClient, {
   type MarkedQuestion,
 } from './markup-client'
 
-export const metadata = {title: 'Mark Your Answers · StudyBuddy'}
+export const metadata = {title: 'Mark your answers · StudyBuddy'}
 
 function loadChoices(worksheetId: string) {
   return db
@@ -32,7 +32,7 @@ function loadChoices(worksheetId: string) {
 
 function Breadcrumb() {
   return (
-    <nav aria-label="Breadcrumb" className="mb-4 text-sm">
+    <nav aria-label="Breadcrumb" className="mb-4 text-sm max-md:hidden">
       <Link
         href="/dashboard"
         className="btn-compact text-muted hover:text-fg"
@@ -113,13 +113,10 @@ export default async function MarkupPage({
       <main className="mx-auto w-full max-w-2xl px-6 py-10">
         <Breadcrumb />
 
-        <h1 className="text-balance font-display text-3xl leading-tight">
-          <WrittenWords text="What you recorded" delay={300} />
+        <h1 className="text-balance font-semibold tracking-tight text-3xl leading-tight">
+          <WrittenWords text="Your answers" delay={300} />
         </h1>
-        <p className="hint mb-8 text-pretty">
-          {worksheet.title}. The ones you missed are in your practice queue. If a
-          tap went astray, change it here: each question saves on its own.
-        </p>
+        <p className="hint mb-8 text-pretty">{worksheet.title}</p>
 
         <CorrectionsClient worksheetId={id} questions={corrections} />
 
@@ -159,7 +156,7 @@ export default async function MarkupPage({
   if (markable.length === 0) {
     return (
       <main className="mx-auto w-full max-w-2xl px-6 py-10">
-        <h1 className="font-display text-3xl leading-tight">
+        <h1 className="font-semibold tracking-tight text-3xl leading-tight">
           <WrittenWords text="Nothing to mark" delay={300} />
         </h1>
         <p className="hint">
@@ -168,24 +165,22 @@ export default async function MarkupPage({
             href={'/worksheets/' + id + '/edit'}
             className="text-accent"
           >
-            Add some first
+            Add some
           </Link>
-          .
         </p>
       </main>
     )
   }
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-6 py-10">
+    <main className="mx-auto w-full max-w-2xl px-6 py-10 max-md:py-4">
       <Breadcrumb />
 
-      <h1 className="text-balance font-display text-3xl leading-tight">
+      <h1 className="text-balance font-semibold tracking-tight text-3xl leading-tight">
         <WrittenWords text="How did you do?" delay={300} />
       </h1>
-      <p className="hint mb-8 text-pretty">
-        {worksheet.title}. Mark each question, then tell us what you put for the
-        ones you missed.
+      <p className="hint mb-8 text-pretty max-md:mb-2">
+        {worksheet.title}. If you guessed and got it right, pick Unsure.
       </p>
 
       <MarkupClient worksheetId={id} questions={markable} />

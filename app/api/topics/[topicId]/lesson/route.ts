@@ -82,7 +82,7 @@ async function postTopicidLesson(_request: Request, {params}: {params: Promise<R
 
     if (!lesson) {
       return NextResponse.json(
-        {error: 'Could not generate that lesson. Try again.'},
+        {error: "Couldn't write that lesson. Try again."},
         {status: 502},
       )
     }
@@ -91,20 +91,20 @@ async function postTopicidLesson(_request: Request, {params}: {params: Promise<R
   } catch (error) {
     if (error instanceof ProviderUnavailable) {
       return NextResponse.json(
-        {error: 'The model that writes these could not take this on right now. Try again shortly.'},
+        {error: "Couldn't write that lesson. Try again in a few minutes."},
         {status: 409},
       )
     }
 
     if (error instanceof ProviderRefused) {
       return NextResponse.json(
-        {error: 'The model declined to write this lesson.'},
+        {error: "The AI wouldn't write this lesson."},
         {status: 422},
       )
     }
 
     return NextResponse.json(
-      {error: 'Could not generate that lesson. Try again.'},
+      {error: "Couldn't write that lesson. Try again."},
       {status: 502},
     )
   }

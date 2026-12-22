@@ -21,13 +21,13 @@ export function GoManualButton({worksheetId}: {worksheetId: string}) {
       })
 
       if (!response.ok) {
-        let message = 'Could not switch to manual entry.'
+        let message = "Couldn't switch to manual entry. Try again."
 
         try {
           const detail = (await response.json()) as {error?: string}
           if (detail.error) message = detail.error
         } catch {
-          message = 'Could not switch to manual entry.'
+          message = "Couldn't switch to manual entry. Try again."
         }
 
         throw new Error(message)
@@ -37,7 +37,7 @@ export function GoManualButton({worksheetId}: {worksheetId: string}) {
       router.push(body.next)
     } catch (err) {
       setBusy(false)
-      setError(err instanceof Error ? err.message : 'Could not switch to manual entry.')
+      setError(err instanceof Error ? err.message : "Couldn't switch to manual entry. Try again.")
     }
   }
 
@@ -49,7 +49,7 @@ export function GoManualButton({worksheetId}: {worksheetId: string}) {
         disabled={busy}
         className="btn btn-secondary sm:w-auto sm:px-6"
       >
-        {busy ? 'Switching…' : 'Add questions manually instead'}
+        {busy ? 'Switching...' : 'Add questions manually instead'}
       </button>
       {error && (
         <p role="alert" className="mt-2 text-sm text-danger">
@@ -101,15 +101,15 @@ export function SampleRunner({
     Math.floor((progress / READING_UNTIL) * lines.length),
   )
 
-  let message = 'Sorting the questions into topics.'
+  let message = 'Sorting the questions into topics'
 
   if (progress < READING_UNTIL) {
     let noun = 'questions'
     if (found === 1) noun = 'question'
 
-    message = 'Reading your worksheet. ' + found + ' ' + noun + ' found so far.'
+    message = 'Reading your worksheet, ' + found + ' ' + noun + ' found'
   } else if (progress < VERIFYING_UNTIL) {
-    message = 'Checking every question was picked up, and going back over anything that was missed.'
+    message = 'Checking for missed questions'
   }
 
   return (
