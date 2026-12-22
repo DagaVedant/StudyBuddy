@@ -1,9 +1,11 @@
-import {and, desc, eq} from 'drizzle-orm'
+import {and, asc, desc, eq} from 'drizzle-orm'
 import Link from 'next/link'
 import {notFound, redirect} from 'next/navigation'
 import {after} from 'next/server'
 
 import {auth} from '@/auth'
+import {ReadingDesk} from '@/components/reading-desk'
+import {WrittenWords} from '@/components/written-words'
 import {db} from '@/lib/db'
 import {attempts, processingJobs, questions, worksheets} from '@/lib/schema'
 import {queueDepth} from '@/lib/queue'
@@ -33,9 +35,10 @@ export default async function StatusPage({
   const [[worksheet], found, markup] = await Promise.all([
     db.select().from(worksheets).where(eq(worksheets.id, id)).limit(1),
     db
-      .select({id: questions.id})
+      .select({id: questions.id, promptText: questions.promptText})
       .from(questions)
-      .where(eq(questions.worksheetId, id)),
+      .where(eq(questions.worksheetId, id))
+      .orderBy(asc(questions.ordinal)),
     db
       .select({id: attempts.id})
       .from(attempts)
@@ -46,18 +49,20 @@ export default async function StatusPage({
 
   if (!worksheet || worksheet.userId !== session.user.id) notFound()
 
+  let lines = []
+  for (let question of found) lines.push(question.promptText.replace(/\s+/g, ' '))
+
   if (sample && worksheet.status === 'awaiting_review' && found.length > 0) {
     return (
-      <main className="mx-auto w-full max-w-xl px-6 py-16">
-        <h1 className="text-balance text-2xl font-semibold tracking-tight">
-          Working on it
+      <main className="mx-auto w-full max-w-5xl px-5 py-10 sm:py-14">
+        <h1 className="text-balance font-display text-3xl leading-tight">
+          <WrittenWords text="Working on it" delay={300} />
         </h1>
-
-        <p className="hint text-pretty">{worksheet.title}</p>
 
         <SampleRunner
           worksheetId={id}
-          questionCount={found.length}
+          title={worksheet.title}
+          lines={lines}
           holdMs={sample.seconds * 1000}
         />
       </main>
@@ -96,8 +101,6 @@ export default async function StatusPage({
 
   const percent = Math.round(progress * 100)
 
-  let barWidth = percent
-  if (barWidth < 4) barWidth = 4
   const phase = phaseFor(progress)
 
   const expected = worksheet.expectedQuestionCount
@@ -124,15 +127,14 @@ export default async function StatusPage({
   }
 
   return (
-    <main className="mx-auto w-full max-w-xl px-6 py-16">
-      <h1 className="text-balance text-2xl font-semibold tracking-tight">
-        {failed ? 'Something went wrong' : 'Working on it'}
+    <main className="mx-auto w-full max-w-5xl px-5 py-10 sm:py-14">
+      <h1 className="text-balance font-display text-3xl leading-tight">
+        <WrittenWords text={failed ? 'Something went wrong' : 'Working on it'} delay={300} />
       </h1>
-
-      <p className="hint text-pretty">{worksheet.title}</p>
 
       {failed ? (
         <>
+          <p className="hint text-pretty">{worksheet.title}</p>
           <p className="mt-6 rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">
             {jobError}
             {worksheet.tierUsed === 'trial' &&
@@ -152,21 +154,14 @@ export default async function StatusPage({
         </>
       ) : (
         <>
-          <div
-            role="progressbar"
-            aria-valuenow={percent}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label="Extraction progress"
-            className="mt-6 h-1.5 overflow-hidden rounded bg-wash-strong"
-          >
-            <div
-              className="h-full bg-accent transition-[width] duration-500"
-              style={{width: barWidth + '%'}}
-            />
-          </div>
+          <ReadingDesk
+            title={worksheet.title}
+            lines={lines}
+            percent={percent}
+            live={!stalled}
+          />
 
-          <p aria-live="polite" className="hint text-pretty">
+          <p aria-live="polite" className="mt-3 text-pretty">
             {progressNote}
             {depth.pending > 1 && ' ' + depth.pending + ' worksheets ahead of yours.'}
           </p>

@@ -5,8 +5,7 @@ export const metadata = {title: 'Not Found · StudyBuddy'}
 export default function NotFound() {
   return (
     <main className="mx-auto w-full max-w-2xl px-4 py-16 sm:px-6">
-      <p className="eyebrow">404</p>
-      <h1 className="mt-2 text-balance text-2xl font-semibold tracking-tight">
+      <h1 className="text-balance font-display text-3xl leading-tight">
         We could not find that
       </h1>
       <p className="hint text-pretty">

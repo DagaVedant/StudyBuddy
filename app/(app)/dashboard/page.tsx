@@ -9,7 +9,8 @@ import {countExportableQuestions} from '@/lib/blooket'
 import {db} from '@/lib/db'
 import {getDistractorPatterns, getOverview, getRecentWorksheets, listUntaggedWorksheets, getStudyCalendar, getStudyStreak, getTopicStats} from '@/lib/dashboard'
 import {StudyCalendar} from '@/components/study-calendar'
-import {Callout, MarginNote, Note, PageFoot, SectionHead} from '@/components/note'
+import {Callout, MarginNote, Note, SectionHead} from '@/components/note'
+import {WrittenWords, writingTime} from '@/components/written-words'
 import {rankWeaknesses, summarize} from '@/lib/ranking'
 import {pathBySlug} from '@/lib/taxonomy'
 import {destination} from '@/lib/upload'
@@ -29,6 +30,7 @@ const WHEN = new Intl.DateTimeFormat(undefined, {
 })
 
 const CALENDAR_WEEKS = 17
+const WRITE_DELAY_MS = 300
 
 function Verdict({
   dueNow,
@@ -39,30 +41,41 @@ function Verdict({
   weakest: {topicName: string} | undefined
   hasData: boolean
 }) {
-  if (!hasData) return <>Nothing tracked yet</>
+  let before = ''
+  let marked = ''
+  let after = ''
 
-  if (dueNow > 0) {
-    return (
-      <>
-        <span className="whitespace-nowrap text-accent">
-          {dueNow} {dueNow === 1 ? 'question' : 'questions'}
-        </span>{' '}
-        {dueNow === 1 ? 'is' : 'are'} due for review today.
-      </>
-    )
+  if (!hasData) {
+    before = 'Nothing tracked yet'
+  } else if (dueNow === 1) {
+    marked = '1 question'
+    after = 'is due for review today'
+  } else if (dueNow > 1) {
+    marked = dueNow + ' questions'
+    after = 'are due for review today'
+  } else if (weakest) {
+    before = 'Nothing is due today.'
+    marked = weakest.topicName
+    after = 'is your weakest topic right now'
+  } else {
+    before = 'Nothing is due today, and no topic has enough evidence yet'
   }
 
-  if (weakest) {
-    return (
-      <>
-        Nothing is due today.{' '}
-        <span className="whitespace-nowrap text-accent">{weakest.topicName}</span>{' '}
-        is your weakest topic right now.
-      </>
-    )
-  }
+  let markedStart = WRITE_DELAY_MS + writingTime(before)
+  let afterStart = markedStart + writingTime(marked)
+  let sweepStart = afterStart + writingTime(after)
 
-  return <>Nothing is due today, and no topic has enough evidence yet.</>
+  return (
+    <>
+      {before !== '' && <WrittenWords text={before} delay={WRITE_DELAY_MS} />}{' '}
+      {marked !== '' && (
+        <>
+          <WrittenWords text={marked} delay={markedStart} markDelay={sweepStart} />{' '}
+          <WrittenWords text={after} delay={afterStart} />
+        </>
+      )}
+    </>
+  )
 }
 
 function Empty({children}: {children: React.ReactNode}) {
@@ -139,12 +152,17 @@ export default async function DashboardPage() {
   }
   const hasData = overview.attemptsLogged > 0
 
+  let layout = 'mt-8 max-w-3xl'
+  if (hasData) {
+    layout =
+      'mt-8 grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]'
+  }
+
   return (
     <main className="w-full px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
         <div className="max-w-2xl">
-          <p className="eyebrow">Dashboard</p>
-          <h1 className="mt-2 text-balance font-display text-3xl leading-tight tracking-tight sm:text-5xl">
+          <h1 className="text-balance font-display text-3xl leading-tight sm:text-4xl">
             <Verdict
               dueNow={overview.dueNow}
               weakest={weakest[0]}
@@ -158,17 +176,16 @@ export default async function DashboardPage() {
           </Link>
           <Link
             href="/upload#add-heading"
-            className="hint text-center text-accent hover:text-fg"
+            className="hint inline-flex min-h-11 items-center text-accent sm:min-h-6 sm:justify-center hover:text-fg"
           >
             or upload your own
           </Link>
         </div>
       </div>
 
-      <div className="mt-10 space-y-10">
-        <div className="min-w-0">
+      <div className={layout}>
           {hasData && (
-            <div className="space-y-6">
+            <div className="min-w-0 space-y-6">
               <Note labelledBy="costing">
                 <SectionHead
                   id="costing"
@@ -219,15 +236,15 @@ export default async function DashboardPage() {
                     )}
                   </Empty>
                 ) : (
-                  <ul className="mt-1">
+                  <ul className="-my-4 divide-y divide-rule/40">
                     {weakest.map((topic) => (
                       <li key={topic.topicId}>
                         <Link
                           href={'/topics/' + topic.topicId}
-                          className="block py-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                          className="block py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                         >
                           <div className="flex items-baseline justify-between gap-3">
-                            <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                            <span className="min-w-0 flex-1 truncate font-medium">
                               {topic.topicName}
                             </span>
                             <span className="flex shrink-0 items-baseline gap-1.5">
@@ -245,7 +262,7 @@ export default async function DashboardPage() {
                           </div>
                           <p className="mt-1 text-xs tabular-nums text-muted">
                             {topic.wrong} missed of {topic.attempts}
-                            {topic.unsure > 0 && ' · ' + topic.unsure + ' unsure'}
+                            {topic.unsure > 0 && ', ' + topic.unsure + ' unsure'}
                           </p>
                         </Link>
                       </li>
@@ -279,10 +296,13 @@ export default async function DashboardPage() {
             </div>
           )}
 
-          <Note labelledBy="lately" className={hasData ? 'mt-6' : ''}>
-            <SectionHead id="lately" title="Lately" />
+        <div className="min-w-0 space-y-8">
+          <section aria-labelledby="lately" className="border-t border-rule pt-5">
+            <h2 id="lately" className="mb-2 text-lg font-semibold">
+              Lately
+            </h2>
             {recent.length === 0 ? (
-              <Empty>Nothing uploaded yet.</Empty>
+              <Empty>Nothing uploaded yet</Empty>
             ) : (
               <ul>
                 {recent.map((sheet) => (
@@ -290,7 +310,7 @@ export default async function DashboardPage() {
                     <div className="flex items-baseline gap-3">
                       <Link
                         href={destination(sheet.id, sheet).href}
-                        className="min-w-0 flex-1 truncate text-sm text-accent"
+                        className="min-w-0 flex-1 truncate text-sm text-accent max-sm:-my-3 max-sm:py-3"
                       >
                         {sheet.title}
                       </Link>
@@ -301,10 +321,13 @@ export default async function DashboardPage() {
                       )}
                     </div>
 
-                    <p className="mt-0.5 text-xs tabular-nums text-muted">
-                      {WHEN.format(sheet.createdAt)} · {sheet.questionCount}{' '}
-                      {sheet.questionCount === 1 ? 'question' : 'questions'}
-                      {sheet.wrongCount > 0 && ' · ' + sheet.wrongCount + ' missed'}
+                    <p className="mt-0.5 flex flex-wrap gap-x-4 text-xs tabular-nums text-muted">
+                      <span>{WHEN.format(sheet.createdAt)}</span>
+                      <span>
+                        {sheet.questionCount}{' '}
+                        {sheet.questionCount === 1 ? 'question' : 'questions'}
+                      </span>
+                      {sheet.wrongCount > 0 && <span>{sheet.wrongCount} missed</span>}
                     </p>
 
                     {sheet.topics.length > 0 && (
@@ -312,7 +335,7 @@ export default async function DashboardPage() {
                         {sheet.topics
                           .slice(0, 3)
                           .map((topic) => topic.topicName)
-                          .join(' · ')}
+                          .join(', ')}
                         {sheet.topics.length > 3 && ' +' + (sheet.topics.length - 3)}
                       </p>
                     )}
@@ -320,13 +343,12 @@ export default async function DashboardPage() {
                 ))}
               </ul>
             )}
-          </Note>
-        </div>
+          </section>
 
         <MarginNote label="The record">
           <p className="text-xs text-muted">
             <span className="tabular-nums">{overview.worksheetsUploaded}</span>{' '}
-            {overview.worksheetsUploaded === 1 ? 'worksheet' : 'worksheets'} ·{' '}
+            {overview.worksheetsUploaded === 1 ? 'worksheet' : 'worksheets'},{' '}
             <span className="tabular-nums">{overview.questionsTracked}</span> questions
             tracked
           </p>
@@ -342,19 +364,18 @@ export default async function DashboardPage() {
             <a
               href="/api/export/blooket"
               download
-              className="btn btn-primary sm:w-auto sm:px-4"
+              className="btn btn-secondary sm:w-auto sm:px-4"
             >
               Download CSV
             </a>
             <p className="hint">
               <span className="tabular-nums">{exportable}</span>{' '}
-              {exportable === 1 ? 'question' : 'questions'} to draw from.
+              {exportable === 1 ? 'question' : 'questions'} to draw from
             </p>
           </Callout>
         )}
+        </div>
       </div>
-
-      <PageFoot running="StudyBuddy · Dashboard" />
     </main>
   )
 }

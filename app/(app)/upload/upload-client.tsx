@@ -20,7 +20,6 @@ export type SubjectGroup = {
 type Props = {
   subjects: SubjectGroup[]
   initialSample?: string
-  sharedReads?: {calls: number; cap: number}
   noReader: boolean
   ownProvider: boolean
 }
@@ -51,7 +50,6 @@ function defaultTitle(files: File[]): string {
 export default function UploadClient({
   subjects,
   initialSample,
-  sharedReads,
   noReader,
   ownProvider,
 }: Props) {
@@ -284,11 +282,6 @@ export default function UploadClient({
 
   const pct = progress ? Math.round((progress.completed / Math.max(progress.total, 1)) * 100) : 0
 
-  let readsLine = null
-  if (sharedReads) {
-    readsLine = sharedReads.calls + ' of ' + sharedReads.cap + ' shared free reads used today.'
-  }
-
   let readerLine = 'Your own worksheet is read by the shared free model, which has a daily limit.'
   if (noReader) {
     readerLine =
@@ -349,7 +342,6 @@ export default function UploadClient({
         </h2>
         <p className="hint text-pretty">
           {readerLine}
-          {!noReader && readsLine && ' ' + readsLine}
         </p>
         <div className="mx-auto mt-4 flex max-w-xs flex-col gap-2">
           <div className="sm:flex-1">
@@ -554,8 +546,8 @@ export default function UploadClient({
             className="mt-3 h-1.5 overflow-hidden rounded bg-wash-strong"
           >
             <div
-              className="h-full bg-accent transition-[width] duration-300"
-              style={{width: pct + '%'}}
+              className="ink-fill h-full bg-accent"
+              style={{transform: 'scaleX(' + pct / 100 + ')'}}
             />
           </div>
 

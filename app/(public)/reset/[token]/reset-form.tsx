@@ -48,7 +48,7 @@ export default function ResetForm({token}: {token: string}) {
             required
             className="field"
           />
-          <p className="hint">At least 10 characters.</p>
+          <p className="hint">At least 10 characters</p>
         </div>
 
         <button type="submit" className="btn btn-primary" disabled={pending}>

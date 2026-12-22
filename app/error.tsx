@@ -19,7 +19,7 @@ export default function Error({
 
   return (
     <main className="mx-auto w-full max-w-2xl px-4 py-16 sm:px-6">
-      <h1 className="text-balance text-2xl font-semibold tracking-tight">
+      <h1 className="text-balance font-display text-3xl leading-tight">
         Something went wrong
       </h1>
       <p className="hint text-pretty">

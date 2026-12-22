@@ -3,6 +3,7 @@
 import {useEffect, useState} from 'react'
 import {useRouter} from 'next/navigation'
 
+import {ReadingDesk} from '@/components/reading-desk'
 import {fetchJson} from '@/lib/client/http'
 
 export function GoManualButton({worksheetId}: {worksheetId: string}) {
@@ -64,11 +65,13 @@ const VERIFYING_UNTIL = 0.95
 
 export function SampleRunner({
   worksheetId,
-  questionCount,
+  title,
+  lines,
   holdMs,
 }: {
   worksheetId: string
-  questionCount: number
+  title: string
+  lines: string[]
   holdMs: number
 }) {
   const router = useRouter()
@@ -94,8 +97,8 @@ export function SampleRunner({
   const percent = Math.round(progress * 100)
 
   const found = Math.min(
-    questionCount,
-    Math.floor((progress / READING_UNTIL) * questionCount),
+    lines.length,
+    Math.floor((progress / READING_UNTIL) * lines.length),
   )
 
   let message = 'Sorting the questions into topics.'
@@ -109,26 +112,16 @@ export function SampleRunner({
     message = 'Checking every question was picked up, and going back over anything that was missed.'
   }
 
-  let barWidth = percent
-  if (barWidth < 4) barWidth = 4
-
   return (
     <>
-      <div
-        role="progressbar"
-        aria-valuenow={percent}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-label="Extraction progress"
-        className="mt-6 h-1.5 overflow-hidden rounded bg-wash-strong"
-      >
-        <div
-          className="h-full bg-accent transition-[width] duration-500"
-          style={{width: barWidth + '%'}}
-        />
-      </div>
+      <ReadingDesk
+        title={title}
+        lines={lines.slice(0, found)}
+        percent={percent}
+        live={progress < 1}
+      />
 
-      <p aria-live="polite" className="hint mt-4 text-pretty">
+      <p aria-live="polite" className="mt-3 text-pretty">
         {message}
       </p>
     </>

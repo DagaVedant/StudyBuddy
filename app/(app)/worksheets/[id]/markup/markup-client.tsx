@@ -3,6 +3,7 @@
 import {useCallback, useEffect, useId, useState} from 'react'
 import {useRouter} from 'next/navigation'
 
+import {OutcomeMark} from '@/components/outcome-mark'
 import {
   clearMarkupDraft,
   fetchJson,
@@ -40,6 +41,14 @@ function choiceClass(active: boolean) {
   if (active) return CHOICE_BASE + 'border-accent bg-accent/10'
 
   return CHOICE_BASE + 'border-rule hover:border-accent hover:bg-accent/5'
+}
+
+function outcomeLabel(outcome: Outcome) {
+  for (const option of OUTCOMES) {
+    if (option.value === outcome) return option.label
+  }
+
+  return ''
 }
 
 export default function MarkupClient({worksheetId, questions}: Props) {
@@ -80,6 +89,14 @@ export default function MarkupClient({worksheetId, questions}: Props) {
   }, [marked, submitting])
 
   const currentQuestion = questions[cursor]
+
+  let previousQuestion = null
+  let previousOutcome = null
+
+  if (cursor > 0) {
+    previousQuestion = questions[cursor - 1]
+    previousOutcome = outcomes[previousQuestion.id]
+  }
 
   const unresolved = []
   for (const question of questions) {
@@ -313,25 +330,53 @@ export default function MarkupClient({worksheetId, questions}: Props) {
           aria-valuemin={0}
           aria-valuemax={questions.length}
           aria-label="Questions marked"
-          className="mt-2 h-1 overflow-hidden rounded bg-wash-strong"
+          className="mt-2 h-1.5 overflow-hidden rounded bg-wash-strong"
         >
           <div
-            className="h-full bg-accent transition-[width] duration-200"
-            style={{width: (marked / questions.length) * 100 + '%'}}
+            className="ink-fill h-full bg-accent"
+            style={{transform: 'scaleX(' + marked / questions.length + ')'}}
           />
         </div>
       </div>
 
       {marked >= questions.length ? (
-        <div className="text-center">
+        <div>
           <p className="font-medium">
-            All <span className="tabular-nums">{questions.length}</span> marked.
+            All <span className="tabular-nums">{questions.length}</span> marked
           </p>
-          <p className="hint">Ready to continue.</p>
+          <ol className="mt-4 flex flex-wrap gap-x-5 gap-y-3">
+            {questions.map((question) => (
+              <li key={question.id} className="flex items-center gap-1.5 text-sm">
+                <span className="text-muted tabular-nums">{question.ordinal}</span>
+                <OutcomeMark
+                  outcome={outcomes[question.id]}
+                  className="size-5"
+                  draw={question.id === questions[questions.length - 1].id}
+                />
+                <span className="sr-only">{outcomeLabel(outcomes[question.id])}</span>
+              </li>
+            ))}
+          </ol>
         </div>
       ) : (
         currentQuestion && (
-          <div className="border-t-2 border-accent pt-4">
+          <div className="card p-5 sm:p-6">
+            {previousQuestion && previousOutcome && (
+              <p
+                key={previousQuestion.id + previousOutcome}
+                className="mb-5 flex items-center gap-2 border-b border-rule pb-4 text-sm text-muted"
+              >
+                <OutcomeMark
+                  outcome={previousOutcome}
+                  className="size-6 shrink-0"
+                  draw
+                />
+                <span className="sr-only">{outcomeLabel(previousOutcome)}:</span>
+                <span className="shrink-0 tabular-nums">{previousQuestion.ordinal}</span>
+                <span className="truncate">{previousQuestion.promptText}</span>
+              </p>
+            )}
+
             <p className="text-sm text-muted">
               Question <span className="tabular-nums">{currentQuestion.ordinal}</span> of{' '}
               <span className="tabular-nums">{questions.length}</span>
@@ -350,9 +395,10 @@ export default function MarkupClient({worksheetId, questions}: Props) {
                     key={outcome.value}
                     type="button"
                     title={outcome.hint}
-                    className="flex min-h-11 flex-col items-center card px-2 py-3 text-center text-sm touch-manipulation hover:border-accent hover:bg-accent/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="flex min-h-11 flex-col items-center card px-2 py-3 text-center text-sm font-medium touch-manipulation hover:border-accent hover:bg-accent/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     onClick={() => mark(currentQuestion.id, outcome.value, cursor)}
                   >
+                    <OutcomeMark outcome={outcome.value} className="mb-1 size-5" />
                     {outcome.label}
                     <span className="text-xs font-normal text-muted">{outcome.hint}</span>
                   </button>
@@ -363,7 +409,7 @@ export default function MarkupClient({worksheetId, questions}: Props) {
             {cursor > 0 && (
               <button
                 type="button"
-                className="mt-4 text-sm text-muted hover:text-fg"
+                className="btn-compact mt-4 text-sm text-muted hover:text-fg"
                 onClick={() => setCursor((index) => Math.max(0, index - 1))}
               >
                 Back
@@ -575,7 +621,16 @@ export function CorrectionsClient({
                           })
                         }
                       >
-                        {outcome.label}
+                        <span className="flex items-center justify-center gap-1.5">
+                          {isCurrent && (
+                            <OutcomeMark
+                              outcome={outcome.value}
+                              className="size-4"
+                              draw
+                            />
+                          )}
+                          {outcome.label}
+                        </span>
                       </button>
                     )
                   })}

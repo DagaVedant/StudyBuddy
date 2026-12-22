@@ -6,6 +6,7 @@ import {useEffect, useState, type FormEvent} from 'react'
 
 import {submitDob} from '@/lib/auth/actions'
 import {MIN_AGE_YEARS} from '@/lib/auth/policy'
+import {WrittenWords} from '@/components/written-words'
 
 export default function AgeGatePage() {
   const router = useRouter()
@@ -51,7 +52,9 @@ export default function AgeGatePage() {
 
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-6 py-12">
-      <h1 className="text-2xl font-semibold tracking-tight">One more thing</h1>
+      <h1 className="font-display text-3xl leading-tight">
+        <WrittenWords text="One more thing" delay={300} />
+      </h1>
       <p className="hint">
         We need your date of birth. StudyBuddy is for people {MIN_AGE_YEARS} and older.
       </p>

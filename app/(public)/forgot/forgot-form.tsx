@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import {useActionState} from 'react'
 
+import {FormSheet} from '@/components/form-sheet'
 import {type FormState, requestPasswordReset} from '@/lib/auth/actions'
 
 export default function ForgotForm({mailReady}: {mailReady: boolean}) {
@@ -13,8 +14,7 @@ export default function ForgotForm({mailReady}: {mailReady: boolean}) {
 
   if (!mailReady) {
     return (
-      <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center px-6 py-12">
-        <h1 className="text-2xl font-semibold tracking-tight">Forgot your password</h1>
+      <FormSheet title="Forgot your password">
         <p
           role="status"
           className="mt-6 rounded-xl border border-caution/40 bg-caution/10 px-3 py-2 text-sm text-pretty text-caution"
@@ -28,13 +28,12 @@ export default function ForgotForm({mailReady}: {mailReady: boolean}) {
             Sign in
           </Link>
         </p>
-      </main>
+      </FormSheet>
     )
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center px-6 py-12">
-      <h1 className="text-2xl font-semibold tracking-tight">Forgot your password</h1>
+    <FormSheet title="Forgot your password">
       <p className="hint text-pretty">
         Give us the address you signed up with and we will email you a link to set a
         new one. This also works if you have only ever signed in with Google and want
@@ -84,6 +83,6 @@ export default function ForgotForm({mailReady}: {mailReady: boolean}) {
           Sign in
         </Link>
       </p>
-    </main>
+    </FormSheet>
   )
 }

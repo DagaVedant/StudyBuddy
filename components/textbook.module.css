@@ -1,0 +1,100 @@
+.scene {
+  width: 100%;
+  max-width: 21rem;
+  padding: 1.5rem 0 1rem;
+  perspective: 1100px;
+}
+
+@media (max-width: 40rem) {
+  .scene {
+    max-width: 17rem;
+    padding: 3rem 0 1rem 0.5rem;
+  }
+}
+
+.book {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  border-radius: 4px;
+  background: var(--accent);
+  transform: rotateX(32deg);
+  transform-style: preserve-3d;
+  box-shadow: 0 18px 24px -14px color-mix(in oklch, var(--fg) 45%, transparent);
+}
+
+.page,
+.leaf {
+  position: absolute;
+  top: 3%;
+  bottom: 4%;
+  width: 48%;
+}
+
+.left {
+  left: 2%;
+  box-shadow: -1px 1px 0 var(--rule), -2px 2px 0 var(--bg), -3px 3px 0 var(--rule),
+    -4px 4px 0 var(--bg), -5px 5px 0 var(--rule), -6px 6px 0 var(--bg),
+    -7px 7px 0 var(--rule);
+}
+
+.right {
+  right: 2%;
+  box-shadow: 1px 1px 0 var(--rule), 2px 2px 0 var(--bg), 3px 3px 0 var(--rule),
+    4px 4px 0 var(--bg), 5px 5px 0 var(--rule), 6px 6px 0 var(--bg),
+    7px 7px 0 var(--rule);
+}
+
+.leaf {
+  left: 50%;
+  transform: rotateY(-2deg);
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  animation: flip-leaf 1500ms cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite both;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+}
+
+.back {
+  transform: rotateY(180deg);
+}
+
+.print {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    to right,
+    color-mix(in oklch, var(--fg) 16%, var(--bg)),
+    var(--bg) 14%
+  );
+}
+
+.printLeft {
+  background: linear-gradient(
+    to left,
+    color-mix(in oklch, var(--fg) 16%, var(--bg)),
+    var(--bg) 14%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaf {
+    display: none;
+  }
+}
+
+@keyframes flip-leaf {
+  from {
+    transform: rotateY(-2deg);
+  }
+
+  to {
+    transform: rotateY(-178deg);
+  }
+}

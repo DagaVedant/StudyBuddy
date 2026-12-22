@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import {FormSheet} from '@/components/form-sheet'
 import {findResetTarget} from '@/lib/auth/identity'
 import {db} from '@/lib/db'
 
@@ -15,8 +16,7 @@ export default async function ResetPasswordPage({params}: Params) {
   const target = await findResetTarget(db, token)
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center px-6 py-12">
-      <h1 className="text-2xl font-semibold tracking-tight">Set a new password</h1>
+    <FormSheet title="Set a new password">
 
       {target ? (
         <>
@@ -35,6 +35,6 @@ export default async function ResetPasswordPage({params}: Params) {
           </Link>
         </>
       )}
-    </main>
+    </FormSheet>
   )
 }

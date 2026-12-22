@@ -65,9 +65,6 @@ export default async function UploadPage({searchParams}: Props) {
       'To have them read, connect your own AI provider in'
   }
 
-  let sharedReads = undefined
-  if (usage) sharedReads = {calls: usage.calls, cap: usage.cap}
-
   const startingSample = findSample(sample)
 
   let initialSample = undefined
@@ -78,7 +75,7 @@ export default async function UploadPage({searchParams}: Props) {
       <nav aria-label="Breadcrumb" className="mb-6 text-sm">
         <Link
           href="/dashboard"
-          className="text-muted hover:text-fg"
+          className="btn-compact text-muted hover:text-fg"
         >
           Dashboard
         </Link>
@@ -109,7 +106,6 @@ export default async function UploadPage({searchParams}: Props) {
       <UploadClient
         subjects={subjectGroups()}
         initialSample={initialSample}
-        sharedReads={sharedReads}
         noReader={noReader}
         ownProvider={resolved.tier === 'cloud'}
       />

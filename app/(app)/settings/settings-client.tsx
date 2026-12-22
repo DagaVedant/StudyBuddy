@@ -185,7 +185,7 @@ export default function SettingsClient({
       )}
 
       <section aria-labelledby="trial-heading">
-        <h2 id="trial-heading" className="mb-4 border-b border-fg/20 pb-2 text-sm font-medium">
+        <h2 id="trial-heading" className="mb-4 border-b border-fg/20 pb-2 text-lg font-semibold">
           Free trial
         </h2>
         <p className="hint text-pretty">
@@ -203,7 +203,7 @@ export default function SettingsClient({
 
       {showCloud && (
       <section aria-labelledby="cloud-heading">
-        <h2 id="cloud-heading" className="mb-4 border-b border-fg/20 pb-2 text-sm font-medium">
+        <h2 id="cloud-heading" className="mb-4 border-b border-fg/20 pb-2 text-lg font-semibold">
           Your own API key
         </h2>
         <p className="hint text-pretty">
@@ -216,10 +216,10 @@ export default function SettingsClient({
         {cloud ? (
           <div className="mt-3 flex items-center gap-3">
             <span className="flex-1 truncate rounded-xl px-3 py-2 text-sm">
-              {providerLabel} · key ending {cloud.keyLast4}
-              {cloud.visionModelName && ' · ' + cloud.visionModelName}
+              {providerLabel}, key ending {cloud.keyLast4}
+              {cloud.visionModelName && ', ' + cloud.visionModelName}
               {!cloud.verified && (
-                <span className="text-caution"> · not checked yet</span>
+                <span className="text-caution">, not checked yet</span>
               )}
             </span>
             <button
@@ -379,7 +379,7 @@ export function DeleteAccount({email}: {email: string}) {
 
   return (
     <section id="delete-account" aria-labelledby="danger-heading" className="mt-8 scroll-mt-4">
-      <h2 id="danger-heading" className="mb-4 border-b border-fg/20 pb-2 text-sm font-medium">
+      <h2 id="danger-heading" className="mb-4 border-b border-fg/20 pb-2 text-lg font-semibold">
         Delete your account
       </h2>
       <p className="hint text-pretty">
@@ -405,7 +405,7 @@ export function DeleteAccount({email}: {email: string}) {
         className="card fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-md p-6 text-fg backdrop:bg-black/50"
         onClose={() => setError(null)}
       >
-        <h3 id={titleId} className="text-lg font-semibold tracking-tight">
+        <h3 id={titleId} className="text-lg font-semibold">
           Delete this account?
         </h3>
         <p className="hint mt-1 text-pretty">

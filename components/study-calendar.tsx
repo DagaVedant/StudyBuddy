@@ -115,7 +115,7 @@ export function StudyCalendar({
     weekdays.push(
       <span
         key={row}
-        className="font-mono text-[9px] leading-[12px] text-muted"
+        className="text-[11px] leading-[14px] text-muted"
       >
         {name}
       </span>,
@@ -147,7 +147,7 @@ export function StudyCalendar({
       <span
         key={key(first)}
         aria-hidden="true"
-        className="w-[12px] font-mono text-[9px] leading-[12px] text-muted"
+        className="w-[14px] whitespace-nowrap text-[11px] leading-[14px] text-muted"
       >
         {label}
       </span>,
@@ -162,7 +162,7 @@ export function StudyCalendar({
         <span
           key={key(cell.date)}
           title={describe(cell.date, cell.day)}
-          className={'size-[12px] ' + FILLS[level(dayTotal)]}
+          className={'size-[14px] rounded-[2px] ' + FILLS[level(dayTotal)]}
         />,
       )
     }
@@ -176,7 +176,7 @@ export function StudyCalendar({
 
   let legend = []
   for (let fill of FILLS) {
-    legend.push(<span key={fill} className={'size-[10px] ' + fill} />)
+    legend.push(<span key={fill} className={'size-[14px] rounded-[2px] ' + fill} />)
   }
 
   let streakWord = 'days'
@@ -190,7 +190,7 @@ export function StudyCalendar({
 
   return (
     <div>
-      <dl className="mb-3 flex flex-wrap gap-x-6 gap-y-1">
+      <dl className="mb-5 flex flex-wrap gap-x-10 gap-y-3">
         <Figure label="Current run" value={streak} unit={streakWord} />
         <Figure label="Best run" value={best} unit={bestWord} />
         <Figure label="Days studied" value={studied} unit={'of ' + weeks * 7} />
@@ -200,7 +200,7 @@ export function StudyCalendar({
         <div className="flex min-w-max gap-1.5">
           <div
             aria-hidden="true"
-            className="grid shrink-0 grid-rows-7 gap-[3px] pt-[15px] text-right"
+            className="grid shrink-0 grid-rows-7 gap-[3px] pt-[17px] text-right"
           >
             {weekdays}
           </div>
@@ -222,11 +222,11 @@ export function StudyCalendar({
         aria-hidden="true"
         className="mt-2 flex items-center justify-start gap-1.5"
       >
-        <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-muted">
+        <span className="text-xs text-muted">
           Lighter
         </span>
         {legend}
-        <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-muted">
+        <span className="text-xs text-muted">
           Heavier
         </span>
       </div>
@@ -245,10 +245,10 @@ function Figure({
 }) {
   return (
     <div>
-      <dt className="eyebrow">{label}</dt>
-      <dd className="font-display text-xl font-semibold tabular-nums">
+      <dt className="text-sm text-muted">{label}</dt>
+      <dd className="font-display text-2xl tabular-nums">
         {value}{' '}
-        <span className="font-sans text-xs font-normal text-muted">{unit}</span>
+        <span className="font-sans text-sm text-muted">{unit}</span>
       </dd>
     </div>
   )

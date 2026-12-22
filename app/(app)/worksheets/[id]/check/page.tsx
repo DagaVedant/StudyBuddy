@@ -5,6 +5,7 @@ import {after} from 'next/server'
 import {auth} from '@/auth'
 import {canSortTopicsHere} from '@/lib/ai/resolve'
 import {TopicSorter} from '@/components/topic-sorter'
+import {WrittenWords} from '@/components/written-words'
 import {db} from '@/lib/db'
 import {worksheets} from '@/lib/schema'
 import {queueDepth} from '@/lib/queue'
@@ -76,8 +77,8 @@ export default async function CheckPage({params}: Params) {
 
   return (
     <main className="mx-auto w-full max-w-3xl px-6 py-10">
-      <h1 className="text-balance text-2xl font-semibold tracking-tight">
-        Check your questions
+      <h1 className="text-balance font-display text-3xl leading-tight">
+        <WrittenWords text="Check your questions" delay={300} />
       </h1>
       <p className="hint mb-6">{worksheet.title}</p>
 

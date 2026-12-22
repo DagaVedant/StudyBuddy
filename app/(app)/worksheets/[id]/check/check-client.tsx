@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import {useCallback, useEffect, useState} from 'react'
 
+import {Tick} from '@/components/hand'
 import {ReportButton} from '@/components/report-button'
 import {fetchJson} from '@/lib/client/http'
 import {reflowText} from '@/lib/questions/shape'
@@ -49,7 +50,7 @@ export function CheckClient({
   const done = verified.size
 
   const rollBack = useCallback((ids: string[]) => {
-    setError('That did not save. Your place is kept; try again.')
+    setError('That did not save, so it is still unchecked. Try again.')
     setVerified((current) => {
       const rolled = new Set(current)
       for (const id of ids) rolled.delete(id)
@@ -165,8 +166,8 @@ export function CheckClient({
   const accept = useCallback(async () => {
     if (!question) return
     const id = question.id
-    await mark([id])
     advance([id])
+    await mark([id])
   }, [question, mark, advance])
 
   useEffect(() => {
@@ -199,9 +200,10 @@ export function CheckClient({
   if (remaining === 0) {
     return (
       <div>
-        <p className="font-medium">
+        <p className="flex items-center gap-2 font-medium">
+          <Tick className="size-5 text-success" draw />
           All {questions.length}{' '}
-          {questions.length === 1 ? 'question' : 'questions'} checked.
+          {questions.length === 1 ? 'question' : 'questions'} checked
         </p>
 
         {bulkUndo && (
@@ -247,7 +249,7 @@ export function CheckClient({
           {done} of {questions.length} checked
         </span>
         <span className="text-muted tabular-nums">
-          card {index + 1} of {questions.length}
+          Question {index + 1} of {questions.length}
         </span>
       </div>
 
@@ -260,8 +262,8 @@ export function CheckClient({
         aria-label="Questions checked"
       >
         <div
-          className="h-full bg-fg transition-[width] duration-200"
-          style={{width: ((done / questions.length) * 100) + '%'}}
+          className="ink-fill h-full bg-accent"
+          style={{transform: 'scaleX(' + done / questions.length + ')'}}
         />
       </div>
 
@@ -271,11 +273,9 @@ export function CheckClient({
         </p>
       )}
 
-      <article className="space-y-4 border-t border-fg/20 pt-4">
+      <article key={question.id} className="card turn-in space-y-4 p-5 sm:p-6">
         <div className="flex items-start gap-3">
-          <span className="mt-0.5 shrink-0 rounded bg-accent/10 px-2 py-0.5 text-sm font-medium tabular-nums text-accent">
-            {label}
-          </span>
+          <span className="w-5 shrink-0 font-semibold tabular-nums">{label}</span>
           <div className="min-w-0 flex-1">
             <p className="whitespace-pre-line text-pretty">
               {reflowText(question.promptText)}
@@ -285,12 +285,15 @@ export function CheckClient({
             )}
           </div>
           {verified.has(question.id) && (
-            <span className="shrink-0 text-xs text-muted">checked</span>
+            <span className="flex shrink-0 items-center gap-1 text-sm text-muted">
+              <Tick className="size-4 text-success" />
+              Checked
+            </span>
           )}
         </div>
 
         {question.choices.length > 0 && (
-          <ul className="space-y-1.5">
+          <ul className="space-y-1.5 pl-8">
             {question.choices.map((choice) => (
               <li key={choice.label} className="flex gap-2 text-sm">
                 <span className="w-5 shrink-0 font-medium text-muted">{choice.label}</span>

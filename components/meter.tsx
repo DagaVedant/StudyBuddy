@@ -37,7 +37,6 @@ export function Meter({
       >
         <div
           className={'h-full ' + fill(accuracy, ranked)}
-          style={{width: '100%'}}
         />
       </div>
     )
@@ -56,8 +55,8 @@ export function Meter({
       className={'w-full overflow-hidden bg-fg/15 ' + height}
     >
       <div
-        className={'h-full ' + fill(accuracy, ranked)}
-        style={{width: width + '%'}}
+        className={'fill-in ink-fill h-full ' + fill(accuracy, ranked)}
+        style={{transform: 'scaleX(' + width / 100 + ')'}}
       />
     </div>
   )

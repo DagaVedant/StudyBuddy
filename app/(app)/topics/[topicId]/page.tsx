@@ -12,6 +12,7 @@ import {pathBySlug} from '@/lib/taxonomy'
 import {countGenerated, getLesson, hasOwnExtractedQuestions} from '@/lib/practice'
 import {Prose} from '@/components/prose'
 import {RevisitQuestion} from '@/components/revisit-question'
+import {WrittenWords} from '@/components/written-words'
 import {GenerateLessonButton} from '@/components/generate-lesson'
 import {GeneratePracticeButton} from '@/components/generate-practice'
 
@@ -136,20 +137,20 @@ export default async function TopicPage({
       <nav aria-label="Breadcrumb" className="mb-4 text-sm">
         <Link
           href="/dashboard"
-          className="text-muted hover:text-fg"
+          className="btn-compact text-muted hover:text-fg"
         >
           Dashboard
         </Link>
       </nav>
 
-      <h1 className="text-balance text-2xl font-semibold tracking-tight">
-        {topic.name}
+      <h1 className="text-balance font-display text-3xl leading-tight">
+        <WrittenWords text={topic.name} delay={300} />
       </h1>
       <p className="hint mb-6 text-pretty">{path}</p>
 
       <section aria-labelledby="mastery-heading">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 id="mastery-heading" className="text-sm font-medium">
+          <h2 id="mastery-heading" className="text-lg font-semibold">
             Accuracy
           </h2>
           <AccuracyLabel
@@ -187,7 +188,7 @@ export default async function TopicPage({
 
       {!lesson && (
         <section aria-labelledby="lesson-heading" className="mt-6">
-          <h2 id="lesson-heading" className="text-sm font-medium">
+          <h2 id="lesson-heading" className="text-lg font-semibold">
             How this works
           </h2>
           {hasQuestions ? (
@@ -210,7 +211,7 @@ export default async function TopicPage({
 
       {lesson && (
         <section aria-labelledby="lesson-heading" className="mt-6">
-          <h2 id="lesson-heading" className="text-sm font-medium">
+          <h2 id="lesson-heading" className="text-lg font-semibold">
             How this works
           </h2>
 
@@ -220,7 +221,7 @@ export default async function TopicPage({
 
           {lesson.examples.length > 0 && (
             <>
-              <h3 className="mt-6 text-sm font-semibold tracking-tight">Worked examples</h3>
+              <h3 className="mt-6 text-sm font-semibold">Worked examples</h3>
               <ol className="mt-2 space-y-4">
                 {lesson.examples.map((example, index) => (
                   <li key={index} className="rounded-xl p-3">
@@ -240,7 +241,7 @@ export default async function TopicPage({
 
           {lesson.commonErrors.length > 0 && (
             <>
-              <h3 className="mt-6 text-sm font-semibold tracking-tight">
+              <h3 className="mt-6 text-sm font-semibold">
                 Where people go wrong
               </h3>
               <ul className="mt-2 space-y-3">
@@ -265,7 +266,7 @@ export default async function TopicPage({
       )}
 
       <section aria-labelledby="practice-heading" className="mt-6">
-        <h2 id="practice-heading" className="text-sm font-medium">
+        <h2 id="practice-heading" className="text-lg font-semibold">
           Practice questions
         </h2>
         <p className="hint mt-1 text-pretty">{practiceLine}</p>
@@ -282,7 +283,7 @@ export default async function TopicPage({
       </section>
 
       <section aria-labelledby="vault-heading" className="mt-6">
-        <h2 id="vault-heading" className="text-sm font-medium">
+        <h2 id="vault-heading" className="text-lg font-semibold">
           Questions to revisit
         </h2>
         <p className="hint mb-3 text-pretty">
@@ -290,7 +291,7 @@ export default async function TopicPage({
         </p>
 
         {vault.length === 0 ? (
-          <p className="rounded-2xl card-sunk px-3 py-8 text-center text-sm text-muted">
+          <p className="card p-5 text-sm text-muted">
             Nothing to revisit here. You have not missed a question in this topic.
           </p>
         ) : (

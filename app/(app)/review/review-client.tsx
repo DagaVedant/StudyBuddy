@@ -256,13 +256,13 @@ export default function ReviewSession({
 
     if (topicName) {
       return (
-        <div className="text-center">
+        <div>
           <h2 className="font-medium">Nothing due in {topicName}</h2>
-          <p className="hint mx-auto max-w-sm text-pretty">
+          <p className="hint max-w-md text-pretty">
             Nothing in this topic is due right now. Questions you miss or guess
             show up here when you mark a worksheet.
           </p>
-          <div className="mt-4 flex flex-col justify-center gap-3 sm:flex-row">
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row">
             <Link href="/review" className="btn btn-primary sm:w-auto sm:px-6">
               Review everything due
             </Link>
@@ -275,13 +275,13 @@ export default function ReviewSession({
     }
 
     return (
-      <div className="text-center">
+      <div>
         <h2 className="font-medium">Nothing due</h2>
-        <p className="hint mx-auto max-w-sm text-pretty">
+        <p className="hint max-w-md text-pretty">
           Everything you are tracking is scheduled for later. Upload another
           worksheet, or come back when something comes up for review.
         </p>
-        <div className="mt-4 flex flex-col justify-center gap-3 sm:flex-row">
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row">
           <Link href="/upload" className="btn btn-primary sm:w-auto sm:px-6">
             Upload a worksheet
           </Link>
@@ -317,6 +317,14 @@ export default function ReviewSession({
     answerLine = item.correctAnswer
   }
 
+  let cardKey = item.cardId + '-front'
+  let cardClass = 'card turn-in p-5 sm:p-6'
+
+  if (revealed) {
+    cardKey = item.cardId + '-back'
+    cardClass = 'card turn-over p-5 sm:p-6'
+  }
+
   let explainLabel = 'Explain this'
   if (explaining) explainLabel = 'Writing…'
 
@@ -334,30 +342,30 @@ export default function ReviewSession({
           aria-valuemin={0}
           aria-valuemax={sitting.length}
           aria-label="Review progress"
-          className="h-1 overflow-hidden bg-wash-strong"
+          className="h-1.5 overflow-hidden rounded bg-wash-strong"
         >
           <div
-            className="h-full bg-fg transition-[width] duration-200"
-            style={{width: (index / sitting.length) * 100 + '%'}}
+            className="ink-fill h-full bg-accent"
+            style={{transform: 'scaleX(' + index / sitting.length + ')'}}
           />
         </div>
 
         <div className="mt-2 flex items-baseline justify-between gap-3">
-          <p className="eyebrow">
-            Question {index + 1} / {sitting.length}
+          <p className="text-sm text-muted tabular-nums">
+            Question {index + 1} of {sitting.length}
           </p>
 
           {run >= 2 && (
-            <p aria-hidden="true" className="eyebrow text-fg">
-              Run <span className="marked font-bold tabular-nums">{run}</span>
+            <p aria-hidden="true" className="text-sm">
+              <span className="marked font-semibold tabular-nums">{run}</span> in a row
             </p>
           )}
         </div>
       </div>
 
-      <article className="border-t border-fg/20 pt-4">
+      <article key={cardKey} className={cardClass}>
         {item.topicName && (
-          <p className="mb-2 text-xs uppercase tracking-wide text-muted">
+          <p className="mb-2 text-sm text-muted">
             {item.topicName}
           </p>
         )}
@@ -381,7 +389,7 @@ export default function ReviewSession({
                   className={'flex gap-2 rounded-xl px-3 py-2 text-sm ' + tone}
                 >
                   {revealed && choice.isCorrect && (
-                    <Tick className="mt-[0.15rem] size-4 shrink-0" />
+                    <Tick className="mt-0.5 size-4 shrink-0" draw delay={200} />
                   )}
                   <span className="min-w-0 break-words">
                     <span className="font-medium">{choice.label}.</span>{' '}
@@ -396,15 +404,15 @@ export default function ReviewSession({
         {!revealed ? (
           <button
             type="button"
-            className="btn btn-secondary mt-5 touch-manipulation"
+            className="btn btn-primary mt-5 touch-manipulation sm:w-auto sm:px-6"
             onClick={() => setRevealed(true)}
           >
             Show answer
           </button>
         ) : (
-          <div className="mt-5 space-y-4 pt-4">
+          <div className="mt-5 space-y-4 border-t border-rule pt-5">
             <div>
-              <h2 className="eyebrow">Answer</h2>
+              <h2 className="text-sm font-semibold">Answer</h2>
               <p className="mt-1 text-sm">{answerLine}</p>
 
               {item.answerSource === 'ai_derived' && (
@@ -416,7 +424,7 @@ export default function ReviewSession({
 
             {(chosen || item.lastFreeText) && (
               <div>
-                <h2 className="eyebrow">You put</h2>
+                <h2 className="text-sm font-semibold">You put</h2>
                 <p className="mt-1 text-sm text-muted">
                   {chosen && chosen.label + '. ' + chosen.text}
                   {!chosen && item.lastFreeText}
@@ -425,7 +433,7 @@ export default function ReviewSession({
             )}
 
             <div>
-              <h2 className="eyebrow">Explanation</h2>
+              <h2 className="text-sm font-semibold">Explanation</h2>
               {explanation ? (
                 <>
                   <div className="mt-1">
@@ -443,7 +451,7 @@ export default function ReviewSession({
                 <div className="mt-1">
                   <button
                     type="button"
-                    className="card px-3 py-1.5 text-sm hover:border-accent hover:bg-accent/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+                    className="card min-h-11 px-3 py-1.5 text-sm hover:border-accent hover:bg-accent/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
                     disabled={explaining}
                     onClick={() => void explain(item)}
                   >
@@ -536,17 +544,17 @@ function Recap({
 
   return (
     <div>
-      <h2 className="eyebrow">Sitting complete</h2>
+      <h2 className="text-sm text-muted">Sitting complete</h2>
 
-      <p className="mt-2 font-display text-4xl font-semibold tabular-nums">
-        {rated} <span className="text-xl font-normal text-muted">reviewed</span>
+      <p className="mt-2 font-display text-4xl font-normal tabular-nums">
+        {rated} <span className="font-sans text-xl text-muted">reviewed</span>
       </p>
 
       {retired > 0 && <p className="hint">{retired} put away for good.</p>}
 
       {rated > 0 && (
         <>
-          <div aria-hidden="true" className="mt-5 flex h-2.5 overflow-hidden">
+          <div aria-hidden="true" className="mt-5 fill-in flex h-2.5 overflow-hidden">
             {RATINGS.filter((rating) => tally[rating.value] > 0).map((rating) => (
               <span
                 key={rating.value}
@@ -564,7 +572,7 @@ function Recap({
                   className={'size-2 shrink-0 ' + RATING_COLOUR[rating.value]}
                 />
                 <dt className="flex-1 text-sm text-muted">{rating.label}</dt>
-                <dd className="font-mono text-sm font-bold tabular-nums">
+                <dd className="font-mono text-sm tabular-nums">
                   {tally[rating.value]}
                 </dd>
               </div>
@@ -587,7 +595,7 @@ function Recap({
         {bestRun >= 2 && (
           <>
             Your best run was{' '}
-            <span className="marked font-bold tabular-nums">{bestRun}</span> in
+            <span className="marked marked-sweep font-semibold tabular-nums">{bestRun}</span> in
             a row.{' '}
           </>
         )}

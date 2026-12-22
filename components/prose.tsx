@@ -132,7 +132,7 @@ export function Prose({markdown}: {markdown: string}) {
     if (block.kind === 'heading') {
       if (block.level === 2) {
         out.push(
-          <h3 key={key} className="mt-5 text-sm font-semibold tracking-tight">
+          <h3 key={key} className="mt-5 text-sm font-semibold">
             {inline(block.text, key)}
           </h3>,
         )

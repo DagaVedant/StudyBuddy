@@ -6,6 +6,7 @@ import {auth} from '@/auth'
 import {db} from '@/lib/db'
 import {CHOICE_ORDER} from '@/lib/questions/queries'
 import {answerChoices, attempts, questions, worksheets} from '@/lib/schema'
+import {WrittenWords} from '@/components/written-words'
 
 import MarkupClient, {
   CorrectionsClient,
@@ -34,7 +35,7 @@ function Breadcrumb() {
     <nav aria-label="Breadcrumb" className="mb-4 text-sm">
       <Link
         href="/dashboard"
-        className="text-muted hover:text-fg"
+        className="btn-compact text-muted hover:text-fg"
       >
         Dashboard
       </Link>
@@ -112,8 +113,8 @@ export default async function MarkupPage({
       <main className="mx-auto w-full max-w-2xl px-6 py-10">
         <Breadcrumb />
 
-        <h1 className="text-balance text-2xl font-semibold tracking-tight">
-          What you recorded
+        <h1 className="text-balance font-display text-3xl leading-tight">
+          <WrittenWords text="What you recorded" delay={300} />
         </h1>
         <p className="hint mb-8 text-pretty">
           {worksheet.title}. The ones you missed are in your practice queue. If a
@@ -158,7 +159,9 @@ export default async function MarkupPage({
   if (markable.length === 0) {
     return (
       <main className="mx-auto w-full max-w-2xl px-6 py-10">
-        <h1 className="text-2xl font-semibold tracking-tight">Nothing to mark</h1>
+        <h1 className="font-display text-3xl leading-tight">
+          <WrittenWords text="Nothing to mark" delay={300} />
+        </h1>
         <p className="hint">
           This worksheet has no questions yet.{' '}
           <Link
@@ -177,8 +180,8 @@ export default async function MarkupPage({
     <main className="mx-auto w-full max-w-2xl px-6 py-10">
       <Breadcrumb />
 
-      <h1 className="text-balance text-2xl font-semibold tracking-tight">
-        How did you do?
+      <h1 className="text-balance font-display text-3xl leading-tight">
+        <WrittenWords text="How did you do?" delay={300} />
       </h1>
       <p className="hint mb-8 text-pretty">
         {worksheet.title}. Mark each question, then tell us what you put for the

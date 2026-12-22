@@ -6,6 +6,7 @@ import {useSession} from 'next-auth/react'
 import {useEffect, useId, useState, type FormEvent} from 'react'
 
 import {acceptTerms} from '@/lib/auth/actions'
+import {WrittenWords} from '@/components/written-words'
 
 export default function TermsGatePage() {
   const router = useRouter()
@@ -53,7 +54,9 @@ export default function TermsGatePage() {
 
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-6 py-12">
-      <h1 className="text-2xl font-semibold tracking-tight">Before you continue</h1>
+      <h1 className="font-display text-3xl leading-tight">
+        <WrittenWords text="Before you continue" delay={300} />
+      </h1>
       <p className="hint">
         StudyBuddy runs on a few rules, including only uploading worksheets
         you own or have the right to use. Read the{' '}

@@ -54,7 +54,7 @@ export default async function SettingsPage() {
       />
 
       <section aria-labelledby="profile-heading" className="mt-8">
-        <h2 id="profile-heading" className="mb-4 border-b border-fg/20 pb-2 text-sm font-medium">
+        <h2 id="profile-heading" className="mb-4 border-b border-fg/20 pb-2 text-lg font-semibold">
           Your profile
         </h2>
         <p className="hint text-pretty">

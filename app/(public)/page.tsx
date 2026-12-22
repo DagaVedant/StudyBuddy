@@ -13,10 +13,10 @@ export default async function HomePage() {
   if (operatorCloudEnabled()) usage = await operatorUsage(db)
 
   return (
-    <main>
+    <main className="flex flex-1 flex-col">
       <Hero>
         {usage && (
-          <div className="mt-8 w-full max-w-xl">
+          <div className="mt-6 max-w-[34rem]">
             <UsageNotice usage={usage} samplesHref="/upload" />
           </div>
         )}

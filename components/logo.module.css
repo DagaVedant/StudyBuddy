@@ -1,0 +1,113 @@
+.scene {
+  display: block;
+  padding: 2px 0;
+  perspective: 260px;
+}
+
+.book {
+  position: relative;
+  display: block;
+  width: 60px;
+  height: 40px;
+  border-radius: 3px;
+  background: var(--accent);
+  transform-style: preserve-3d;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.page,
+.leaf {
+  position: absolute;
+  top: 2px;
+  bottom: 3px;
+  width: 28px;
+}
+
+.page,
+.face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--rule);
+  border-radius: 1px;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.left {
+  left: 2px;
+}
+
+.right,
+.leaf {
+  left: 30px;
+}
+
+.leaf {
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  animation: turn-letter linear infinite;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+
+.back {
+  transform: rotateY(180deg);
+}
+
+a:hover .leaf,
+a:focus-visible .leaf {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaf {
+    display: none;
+  }
+}
+
+@keyframes turn-letter {
+  0% {
+    visibility: visible;
+    transform: rotateY(1deg);
+  }
+
+  20% {
+    transform: rotateY(-1deg);
+    animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+  }
+
+  28% {
+    transform: rotateY(-179deg);
+  }
+
+  40% {
+    transform: rotateY(-179deg);
+  }
+
+  48% {
+    visibility: visible;
+    transform: rotateY(-181deg);
+  }
+
+  48.01% {
+    visibility: hidden;
+    transform: rotateY(-181deg);
+  }
+
+  99.99% {
+    visibility: hidden;
+    transform: rotateY(1deg);
+  }
+
+  100% {
+    visibility: visible;
+    transform: rotateY(1deg);
+  }
+}

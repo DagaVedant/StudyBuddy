@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import {useActionState} from 'react'
 
+import {FormSheet} from '@/components/form-sheet'
 import {TRIAL_WORKSHEET_LIMIT} from '@/lib/ai/types'
 import {type FormState, signUp} from '@/lib/auth/actions'
 import {MIN_AGE_YEARS} from '@/lib/auth/policy'
@@ -11,8 +12,7 @@ export default function SignUpForm({inviteRequired}: {inviteRequired: boolean}) 
   const [state, action, pending] = useActionState<FormState, FormData>(signUp, {})
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center px-6 py-12">
-      <h1 className="text-2xl font-semibold tracking-tight">Create an account</h1>
+    <FormSheet title="Create an account">
       <p className="hint">
         You start with {TRIAL_WORKSHEET_LIMIT} worksheets of free AI processing,
         no card and no setup.
@@ -65,7 +65,7 @@ export default function SignUpForm({inviteRequired}: {inviteRequired: boolean}) 
             required
             className="field"
           />
-          <p className="hint">At least 10 characters.</p>
+          <p className="hint">At least 10 characters</p>
         </div>
 
         <div>
@@ -94,7 +94,7 @@ export default function SignUpForm({inviteRequired}: {inviteRequired: boolean}) 
           </div>
         )}
 
-        <button type="submit" className="btn btn-secondary" disabled={pending}>
+        <button type="submit" className="btn btn-primary" disabled={pending}>
           {pending ? 'Creating account…' : 'Create account'}
         </button>
       </form>
@@ -105,6 +105,6 @@ export default function SignUpForm({inviteRequired}: {inviteRequired: boolean}) 
           Sign in
         </Link>
       </p>
-    </main>
+    </FormSheet>
   )
 }

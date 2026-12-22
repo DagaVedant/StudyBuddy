@@ -79,7 +79,7 @@ export function RevisitQuestion({
               You put <span className="text-danger">{yourAnswer}</span>
               {correct && (
                 <>
-                  {' · answer '}
+                  {', answer '}
                   <span className="text-success">
                     {correct.label}. {correct.text}
                   </span>
@@ -91,7 +91,7 @@ export function RevisitQuestion({
       )}
 
       <p className="mt-1 text-xs text-muted">
-        {worksheetTitle} · {when}
+        {worksheetTitle}, {when}
       </p>
     </li>
   )

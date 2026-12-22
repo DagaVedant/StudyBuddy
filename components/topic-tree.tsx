@@ -24,7 +24,7 @@ export function TopicTree({
     )
   }
 
-  return <ul className="space-y-1">{items}</ul>
+  return <ul className="sm:space-y-1">{items}</ul>
 }
 
 function TopicLabel({node}: {node: TopicTreeNode}) {
@@ -69,10 +69,10 @@ function TopicRow({
     }
 
     return (
-      <div className="flex items-baseline gap-2 py-1">
+      <div className="flex items-baseline gap-2 sm:py-1">
         <Link
           href={'/topics/' + topicId}
-          className="flex min-w-0 flex-1 items-baseline gap-2 rounded hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="flex min-w-0 flex-1 items-baseline gap-2 rounded hover:text-accent max-sm:py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <TopicLabel node={node} />
         </Link>
@@ -82,7 +82,7 @@ function TopicRow({
 
   return (
     <details open={node.depth < defaultOpenDepth} className="group/topic">
-      <summary className="flex cursor-pointer items-baseline gap-2 rounded py-1 marker:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+      <summary className="flex cursor-pointer items-baseline gap-2 rounded py-3 sm:py-1 marker:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
         <span
           aria-hidden="true"
           className="shrink-0 text-xs text-muted transition-transform group-open/topic:rotate-90"

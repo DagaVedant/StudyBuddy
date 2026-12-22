@@ -9,11 +9,11 @@ export default function PrivacyPage() {
 
   return (
     <main className="mx-auto w-full max-w-2xl px-6 py-12">
-      <h1 className="text-balance text-2xl font-semibold tracking-tight">Privacy</h1>
+      <h1 className="text-balance font-display text-3xl leading-tight">Privacy</h1>
       <p className="hint mb-8">Last updated {POLICY_UPDATED}.</p>
 
       <section className="space-y-3 text-pretty text-sm leading-6">
-        <h2 className="text-base font-medium">What this is</h2>
+        <h2 className="text-lg font-semibold">What this is</h2>
         <p>
           StudyBuddy is a study tool run by one person, not a company. It takes
           worksheets a student has already done, pulls the questions out of them,
@@ -21,7 +21,7 @@ export default function PrivacyPage() {
           goes, and how to get rid of it.
         </p>
 
-        <h2 className="pt-4 text-base font-medium">What it stores</h2>
+        <h2 className="pt-4 text-lg font-semibold">What it stores</h2>
         <ul className="list-disc space-y-1 pl-5">
           <li>
             Your email address, and a name and username if you set them. If you
@@ -44,7 +44,7 @@ export default function PrivacyPage() {
           </li>
         </ul>
 
-        <h2 className="pt-4 text-base font-medium">Where your worksheets go</h2>
+        <h2 className="pt-4 text-lg font-semibold">Where your worksheets go</h2>
         <p>
           This depends on which tier you are on, and the difference is the whole
           point of the tiers:
@@ -69,7 +69,7 @@ export default function PrivacyPage() {
           United States.
         </p>
 
-        <h2 className="pt-4 text-base font-medium">Who else is involved</h2>
+        <h2 className="pt-4 text-lg font-semibold">Who else is involved</h2>
         <ul className="list-disc space-y-1 pl-5">
           <li>Vercel, for hosting, and for page-view analytics that set no cookies.</li>
           <li>Neon, for the database.</li>
@@ -88,7 +88,7 @@ export default function PrivacyPage() {
           one that keeps you signed in.
         </p>
 
-        <h2 className="pt-4 text-base font-medium">Students under 13</h2>
+        <h2 className="pt-4 text-lg font-semibold">Students under 13</h2>
         <p>
           Accounts require you to be 13 or older, and the check runs on the
           server rather than only in the date box.{' '}
@@ -99,7 +99,7 @@ export default function PrivacyPage() {
             : 'If you believe a younger child has an account, ask the operator to delete it.'}
         </p>
 
-        <h2 className="pt-4 text-base font-medium">Deleting your data</h2>
+        <h2 className="pt-4 text-lg font-semibold">Deleting your data</h2>
         <p>
           Settings has a delete-account control. It asks you to type your own
           email address, and then removes the account and everything attached to
@@ -110,7 +110,7 @@ export default function PrivacyPage() {
 
         {contactAddress && (
           <>
-            <h2 className="pt-4 text-base font-medium">Contact</h2>
+            <h2 className="pt-4 text-lg font-semibold">Contact</h2>
             <p>
               Questions, corrections, or a request for a copy of your data:{' '}
               {contactAddress}

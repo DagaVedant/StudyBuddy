@@ -4,6 +4,7 @@ import {notFound, redirect} from 'next/navigation'
 
 import {auth} from '@/auth'
 import type {TopicChoice} from '@/components/topic-picker'
+import {WrittenWords} from '@/components/written-words'
 import {db} from '@/lib/db'
 import {CHOICE_ORDER} from '@/lib/questions/queries'
 import {roundLines} from '@/lib/questions/shape'
@@ -208,13 +209,15 @@ export default async function EditPage({
       <nav aria-label="Breadcrumb" className="mb-4 text-sm">
         <Link
           href="/dashboard"
-          className="text-muted hover:text-fg"
+          className="btn-compact text-muted hover:text-fg"
         >
           Dashboard
         </Link>
       </nav>
 
-      <h1 className="text-balance text-2xl font-semibold tracking-tight">{heading}</h1>
+      <h1 className="text-balance font-display text-3xl leading-tight">
+        <WrittenWords text={heading} delay={300} />
+      </h1>
       <p className="hint mb-6 text-pretty">{intro}</p>
 
       <EditClient

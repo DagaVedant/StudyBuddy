@@ -9,11 +9,11 @@ export default function TermsPage() {
 
   return (
     <main className="mx-auto w-full max-w-2xl px-6 py-12">
-      <h1 className="text-balance text-2xl font-semibold tracking-tight">Terms of use</h1>
+      <h1 className="text-balance font-display text-3xl leading-tight">Terms of use</h1>
       <p className="hint mb-8">Last updated {POLICY_UPDATED}.</p>
 
       <section className="space-y-3 text-pretty text-sm leading-6">
-        <h2 className="text-base font-medium">What you are agreeing to</h2>
+        <h2 className="text-lg font-semibold">What you are agreeing to</h2>
         <p>
           StudyBuddy is run by one person as a study tool, not by a company, and
           it is offered as it is. Using it means accepting the terms on this
@@ -24,13 +24,13 @@ export default function TermsPage() {
           .
         </p>
 
-        <h2 className="pt-4 text-base font-medium">Who may use it</h2>
+        <h2 className="pt-4 text-lg font-semibold">Who may use it</h2>
         <p>
           You must be 13 or older. One account is for one student. Do not share
           your password.
         </p>
 
-        <h2 className="pt-4 text-base font-medium">What you may upload</h2>
+        <h2 className="pt-4 text-lg font-semibold">What you may upload</h2>
         <p>
           Upload worksheets you are entitled to upload: your own work, papers
           your school gave you, past papers that are published for practice.
@@ -39,7 +39,7 @@ export default function TermsPage() {
           upload anything you would mind an operator seeing while chasing a bug.
         </p>
 
-        <h2 className="pt-4 text-base font-medium">What the model produces</h2>
+        <h2 className="pt-4 text-lg font-semibold">What the model produces</h2>
         <p>
           Questions, answer keys, explanations, lessons and practice questions
           are produced by an AI model and are wrong sometimes. Every screen that
@@ -48,7 +48,7 @@ export default function TermsPage() {
           substitute for your teacher.
         </p>
 
-        <h2 className="pt-4 text-base font-medium">Fair use of the free trial</h2>
+        <h2 className="pt-4 text-lg font-semibold">Fair use of the free trial</h2>
         <p>
           The free trial is read on hardware the operator pays for, so it is
           capped: a few worksheets per account, and a daily ceiling across
@@ -56,7 +56,7 @@ export default function TermsPage() {
           those caps.
         </p>
 
-        <h2 className="pt-4 text-base font-medium">Your data, and stopping</h2>
+        <h2 className="pt-4 text-lg font-semibold">Your data, and stopping</h2>
         <p>
           You can delete your account at any time in settings, which removes
           everything attached to it. The operator may suspend or delete an
@@ -64,7 +64,7 @@ export default function TermsPage() {
           this page forbids, and will say why by email where possible.
         </p>
 
-        <h2 className="pt-4 text-base font-medium">No warranty</h2>
+        <h2 className="pt-4 text-lg font-semibold">No warranty</h2>
         <p>
           There is no guarantee that the service is available, that a worksheet
           will be read correctly, or that anything you upload will still be here
@@ -73,7 +73,7 @@ export default function TermsPage() {
           of the service.
         </p>
 
-        <h2 className="pt-4 text-base font-medium">Changes</h2>
+        <h2 className="pt-4 text-lg font-semibold">Changes</h2>
         <p>
           These terms may change. The date at the top says when they last did.
           Continuing to use the service after a change means accepting it.
@@ -81,7 +81,7 @@ export default function TermsPage() {
 
         {contactAddress && (
           <>
-            <h2 className="pt-4 text-base font-medium">Contact</h2>
+            <h2 className="pt-4 text-lg font-semibold">Contact</h2>
             <p>{contactAddress}</p>
           </>
         )}

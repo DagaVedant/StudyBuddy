@@ -3,9 +3,10 @@ import {PageHead} from '@/components/page-head'
 
 import {useId, useState, type FormEvent} from 'react'
 
-import {AccuracyLabel, Meter} from '@/components/meter'
+import {Meter} from '@/components/meter'
 import type {AccountAccuracy} from '@/lib/dashboard'
 import {fetchJson} from '@/lib/client/http'
+import {MIN_ATTEMPTS} from '@/lib/upload'
 
 type Props = {
   name: string | null
@@ -80,6 +81,13 @@ export default function ProfileClient({
 
   let startingUsername = ''
   if (username) startingUsername = username
+
+  let accuracyLine = '—'
+  let accuracyHint = accuracy.attempts + ' of ' + MIN_ATTEMPTS + ' answers needed'
+  if (accuracy.ranked) {
+    accuracyLine = Math.round(accuracy.accuracy * 100) + '%'
+    accuracyHint = ''
+  }
 
   let streakLine = '—'
   if (streak > 0) {
@@ -229,34 +237,31 @@ export default function ProfileClient({
       </div>
 
       <section aria-labelledby="stats-heading" className="mt-8">
-        <h2 id="stats-heading" className="mb-4 border-b border-fg/20 pb-2 text-sm font-medium">
+        <h2 id="stats-heading" className="mb-4 border-b border-fg/20 pb-2 text-lg font-semibold">
           Your record
         </h2>
 
         <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
           <div>
             <dt className="text-sm text-muted">Worksheets</dt>
-            <dd className="mt-1 text-2xl font-extrabold tabular-nums text-fg">
+            <dd className="mt-1 font-display text-3xl tabular-nums text-fg">
               {worksheetsUploaded}
             </dd>
           </div>
 
           <div>
             <dt className="text-sm text-muted">Study streak</dt>
-            <dd className="mt-1 text-2xl font-extrabold tabular-nums text-fg">
+            <dd className="mt-1 font-display text-3xl tabular-nums text-fg">
               {streakLine}
             </dd>
           </div>
 
           <div className="col-span-2 sm:col-span-1">
             <dt className="text-sm text-muted">Overall accuracy</dt>
-            <dd className="mt-1">
-              <AccuracyLabel
-                accuracy={accuracy.accuracy}
-                ranked={accuracy.ranked}
-                attempts={accuracy.attempts}
-              />
+            <dd className="mt-1 font-display text-3xl tabular-nums text-fg">
+              {accuracyLine}
             </dd>
+            {accuracyHint !== '' && <dd className="hint">{accuracyHint}</dd>}
           </div>
         </dl>
 

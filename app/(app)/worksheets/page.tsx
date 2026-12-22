@@ -202,7 +202,7 @@ export default async function WorksheetsPage({
       </form>
 
       {emptyMessage ? (
-        <p className="rounded-2xl card-sunk px-4 py-12 text-center text-sm text-muted">
+        <p className="card p-5 text-sm text-muted sm:p-6">
           {emptyMessage}
         </p>
       ) : (
@@ -257,7 +257,7 @@ export default async function WorksheetsPage({
                   />
 
                   <p className="hint tabular-nums">
-                    {WHEN.format(sheet.createdAt)} · {sheet.pageCount}{' '}
+                    {WHEN.format(sheet.createdAt)}, {sheet.pageCount}{' '}
                     {sheet.pageCount === 1 ? 'page' : 'pages'}
                   </p>
 
@@ -286,7 +286,7 @@ export default async function WorksheetsPage({
                     <a
                       href={'/api/export/blooket/' + sheet.id}
                       download
-                      className="mt-2 self-start text-sm text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      className="btn-compact mt-1 self-start text-sm text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       Export missed to Blooket
                     </a>
@@ -299,7 +299,7 @@ export default async function WorksheetsPage({
                     <div className="ml-auto flex items-center gap-3">
                       <Link
                         href={href}
-                        className="text-sm text-accent"
+                        className="btn-compact text-sm text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                       >
                         {cta}
                       </Link>

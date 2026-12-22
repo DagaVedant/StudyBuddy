@@ -77,8 +77,6 @@ export default async function Image() {
             style={{
               fontFamily: 'Archivo',
               fontSize: 26,
-              textTransform: 'uppercase',
-              letterSpacing: 4 /* the masthead's mono tracking, approximated */,
             }}
           >
             StudyBuddy
@@ -108,8 +106,6 @@ export default async function Image() {
             display: 'flex',
             justifyContent: 'space-between',
             fontSize: 20,
-            letterSpacing: 2 /* 0.1em */,
-            textTransform: 'uppercase',
             color: MUTED,
           }}
         >

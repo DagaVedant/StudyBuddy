@@ -62,12 +62,14 @@ export default async function ReviewPage({
   let topicName = null
   if (topic) topicName = topic.name
 
-  let shown = String(queue.length)
-  if (waiting > queue.length) shown = queue.length + ' of ' + waiting
+  let hint = 'Try to answer before revealing'
+  if (waiting > queue.length) {
+    hint = queue.length + ' of ' + waiting + ' in this sitting. ' + hint + '.'
+  }
 
   return (
     <main className="mx-auto w-full max-w-3xl px-6 py-10">
-      <PageHead eyebrow="Review" title={heading} />
+      <PageHead title={heading} />
 
       {topic && (
         <p className="hint text-pretty">
@@ -80,11 +82,7 @@ export default async function ReviewPage({
       )}
 
       {queue.length > 0 && (
-        <p className="hint mb-6 text-pretty">
-          <span className="tabular-nums">{shown}</span>{' '}
-          {waiting === 1 ? 'question is' : 'questions are'} due. Try to answer before
-          revealing.
-        </p>
+        <p className="hint mb-6 text-pretty tabular-nums">{hint}</p>
       )}
 
       <ReviewSession key={topicId || 'all'} items={queue} topicName={topicName} />

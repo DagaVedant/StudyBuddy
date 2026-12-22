@@ -4,6 +4,7 @@ import Link from 'next/link'
 import {useSearchParams} from 'next/navigation'
 import {useActionState} from 'react'
 
+import {FormSheet} from '@/components/form-sheet'
 import {type FormState, signInWithCredentials} from '@/lib/auth/actions'
 import {safeNextPath} from '@/lib/auth/policy'
 
@@ -26,9 +27,8 @@ export default function SignInForm() {
   if (state.error) message = state.error
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center px-6 py-12">
-      <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
-      <p className="hint">Pick up where you left off.</p>
+    <FormSheet title="Sign in">
+      <p className="hint">Pick up where you left off</p>
 
       {message && (
         <p role="alert" className="mt-6 rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">
@@ -67,7 +67,7 @@ export default function SignInForm() {
           />
         </div>
 
-        <button type="submit" className="btn btn-secondary" disabled={pending}>
+        <button type="submit" className="btn btn-primary" disabled={pending}>
           {pending ? 'Signing in…' : 'Sign in'}
         </button>
       </form>
@@ -84,6 +84,6 @@ export default function SignInForm() {
           Create one
         </Link>
       </p>
-    </main>
+    </FormSheet>
   )
 }

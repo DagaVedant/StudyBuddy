@@ -612,7 +612,7 @@ function PageCanvas({
     >
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 id="page-heading" className="truncate text-sm font-medium">
-          <span className="text-muted">{worksheetTitle} · </span>
+          <span className="text-muted">{worksheetTitle}, </span>
           Page <span className="tabular-nums">{pageNumber}</span> of{' '}
           <span className="tabular-nums">{pageCount}</span>
         </h2>
@@ -708,13 +708,13 @@ function PageCanvas({
           type="button"
           aria-pressed={drawing}
           disabled={!linesReady}
-          className="shrink-0 card px-3 py-1.5 text-sm hover:border-accent hover:bg-accent/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-40"
+          className="min-h-11 shrink-0 card px-3 py-1.5 text-sm hover:border-accent hover:bg-accent/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-40"
           onClick={() => {
             setDrawing((on) => !on)
             endDrag()
           }}
         >
-          {drawing ? 'Cancel' : 'Draw a Box'}
+          {drawing ? 'Cancel' : 'Draw a box'}
         </button>
         <span className="text-sm text-muted">{boxHint()}</span>
       </div>
@@ -823,7 +823,7 @@ const QuestionCard = memo(function QuestionCard({
           )}
           <button
             type="button"
-            className="ml-auto shrink-0 text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="btn-compact ml-auto shrink-0 px-2 text-sm text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             aria-expanded={expanded}
             onClick={() => onToggleExpanded(question.id, question.pageId)}
           >
@@ -1298,7 +1298,7 @@ export default function EditClient({
 
   if (!page) {
     return (
-      <p className="rounded-2xl card-sunk px-4 py-12 text-center text-sm text-muted">
+      <p className="card p-5 text-sm text-muted sm:p-6">
         This worksheet has no pages. Upload it again.
       </p>
     )
@@ -1393,7 +1393,7 @@ export default function EditClient({
         )}
 
         {questions.length === 0 && (
-          <p className="rounded-2xl card-sunk px-3 py-8 text-center text-sm text-muted">
+          <p className="card p-5 text-sm text-muted">
             Nothing was picked up from this page. Drag a box around a question to add
             it by hand.
           </p>

@@ -9,7 +9,7 @@ export default function DmcaPage() {
 
   return (
     <main className="mx-auto w-full max-w-2xl px-6 py-12">
-      <h1 className="text-balance text-2xl font-semibold tracking-tight">
+      <h1 className="text-balance font-display text-3xl leading-tight">
         Copyright complaints
       </h1>
       <p className="hint mb-8">Last updated {POLICY_UPDATED}.</p>
@@ -26,7 +26,7 @@ export default function DmcaPage() {
           Copyright Act.
         </p>
 
-        <h2 className="pt-4 text-base font-medium">How to send a takedown notice</h2>
+        <h2 className="pt-4 text-lg font-semibold">How to send a takedown notice</h2>
         <p>Email the address below with all of the following, or the notice cannot be acted on:</p>
         <ul className="list-disc space-y-1 pl-5">
           <li>Your physical or electronic signature.</li>
@@ -47,7 +47,7 @@ export default function DmcaPage() {
           </li>
         </ul>
 
-        <h2 className="pt-4 text-base font-medium">What happens next</h2>
+        <h2 className="pt-4 text-lg font-semibold">What happens next</h2>
         <p>
           A notice with all of the above gets the material taken down or
           disabled. The account that uploaded it is told what was removed and
@@ -60,7 +60,7 @@ export default function DmcaPage() {
           already allow.
         </p>
 
-        <h2 className="pt-4 text-base font-medium">If you think a takedown was wrong</h2>
+        <h2 className="pt-4 text-lg font-semibold">If you think a takedown was wrong</h2>
         <p>
           The student who uploaded it can send a counter-notice: their
           signature, identification of what was removed and where it was
@@ -73,7 +73,7 @@ export default function DmcaPage() {
           first.
         </p>
 
-        <h2 className="pt-4 text-base font-medium">Where to send it</h2>
+        <h2 className="pt-4 text-lg font-semibold">Where to send it</h2>
         <p>{contactAddress ? contactAddress : 'No contact address has been published yet.'}</p>
       </section>
 
