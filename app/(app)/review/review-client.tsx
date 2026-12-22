@@ -1,8 +1,10 @@
 'use client'
 
 import Link from 'next/link'
+import {useRouter} from 'next/navigation'
 import {useCallback, useEffect, useRef, useState} from 'react'
 
+import {Prose} from '@/components/prose'
 import {ReportButton} from '@/components/report-button'
 import {Tick} from '@/components/hand'
 import {reflowText} from '@/lib/questions/shape'
@@ -53,8 +55,10 @@ export default function ReviewSession({
   topicName,
 }: {
   items: ReviewItem[]
-  topicName?: string | null
+  topicName: string | null
 }) {
+  const router = useRouter()
+  const [sitting, setSitting] = useState<ReviewItem[]>(items)
   const [index, setIndex] = useState(0)
   const [revealed, setRevealed] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -72,11 +76,8 @@ export default function ReviewSession({
 
   const explainAbort = useRef<AbortController | null>(null)
 
-  const queueKey = items.map((entry) => entry.cardId).join('|')
-  const [queueSeen, setQueueSeen] = useState(queueKey)
-
-  if (queueKey !== queueSeen) {
-    setQueueSeen(queueKey)
+  if (sitting.length === 0 && items.length > 0) {
+    setSitting(items)
     setIndex(0)
     setRevealed(false)
   }
@@ -126,7 +127,7 @@ export default function ReviewSession({
     }
   }
 
-  const item = items[index]
+  const item = sitting[index]
 
   let currentQuestionId = undefined
   if (item) currentQuestionId = item.questionId
@@ -151,13 +152,13 @@ export default function ReviewSession({
   const advance = useCallback(() => {
     setDone((count) => count + 1)
 
-    if (index + 1 >= items.length) {
-      setIndex(items.length)
+    if (index + 1 >= sitting.length) {
+      setIndex(sitting.length)
     } else {
       setIndex((current) => current + 1)
       setRevealed(false)
     }
-  }, [index, items.length])
+  }, [index, sitting.length])
 
   const retire = useCallback(async () => {
     if (!item || busy) return
@@ -212,6 +213,11 @@ export default function ReviewSession({
   )
 
   useEffect(() => {
+    if (index < sitting.length || done === 0) return
+    router.refresh()
+  }, [index, sitting.length, done, router])
+
+  useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return
       const target = event.target as HTMLElement | null
@@ -253,7 +259,8 @@ export default function ReviewSession({
         <div className="text-center">
           <h2 className="font-medium">Nothing due in {topicName}</h2>
           <p className="hint mx-auto max-w-sm text-pretty">
-            Everything you are tracking under this topic is scheduled for later.
+            Nothing in this topic is due right now. Questions you miss or guess
+            show up here when you mark a worksheet.
           </p>
           <div className="mt-4 flex flex-col justify-center gap-3 sm:flex-row">
             <Link href="/review" className="btn btn-primary sm:w-auto sm:px-6">
@@ -314,6 +321,7 @@ export default function ReviewSession({
   if (explaining) explainLabel = 'Writing…'
 
   let explainHint = 'Generated once, then saved. It uses your answer to target the mistake.'
+  if (!chosen && !item.lastFreeText) explainHint = 'Generated once, then saved.'
   if (explainNotice !== null) explainHint = explainNotice
   if (explainError !== null) explainHint = explainError
 
@@ -324,19 +332,19 @@ export default function ReviewSession({
           role="progressbar"
           aria-valuenow={index}
           aria-valuemin={0}
-          aria-valuemax={items.length}
+          aria-valuemax={sitting.length}
           aria-label="Review progress"
           className="h-1 overflow-hidden bg-wash-strong"
         >
           <div
             className="h-full bg-fg transition-[width] duration-200"
-            style={{width: (index / items.length) * 100 + '%'}}
+            style={{width: (index / sitting.length) * 100 + '%'}}
           />
         </div>
 
         <div className="mt-2 flex items-baseline justify-between gap-3">
           <p className="eyebrow">
-            Question {index + 1} / {items.length}
+            Question {index + 1} / {sitting.length}
           </p>
 
           {run >= 2 && (
@@ -354,7 +362,9 @@ export default function ReviewSession({
           </p>
         )}
 
-        <p className="whitespace-pre-line text-pretty">{reflowText(item.promptText)}</p>
+        <p className="whitespace-pre-line text-pretty break-words">
+          {reflowText(item.promptText)}
+        </p>
 
         {item.choices.length > 0 && (
           <ul className="mt-4 space-y-1.5">
@@ -373,7 +383,7 @@ export default function ReviewSession({
                   {revealed && choice.isCorrect && (
                     <Tick className="mt-[0.15rem] size-4 shrink-0" />
                   )}
-                  <span>
+                  <span className="min-w-0 break-words">
                     <span className="font-medium">{choice.label}.</span>{' '}
                     {choice.text}
                   </span>
@@ -418,9 +428,9 @@ export default function ReviewSession({
               <h2 className="eyebrow">Explanation</h2>
               {explanation ? (
                 <>
-                  <p className="mt-1 whitespace-pre-line text-pretty text-sm">
-                    {explanation}
-                  </p>
+                  <div className="mt-1">
+                    <Prose markdown={explanation} />
+                  </div>
                   <div className="mt-2">
                     <ReportButton
                       target={{kind: 'explanation', questionId: item.questionId}}
@@ -492,15 +502,16 @@ export default function ReviewSession({
               Got it, stop asking me this one
             </button>
             <p className="hint">
-              It stays counted as one you missed, and stays in your Blooket
-              export. It just leaves the practice queue.
+              {item.origin === 'generated'
+                ? 'It leaves the practice queue.'
+                : 'It stays counted as one you missed, and stays in your Blooket export. It just leaves the practice queue.'}
             </p>
           </div>
         </div>
       )}
 
       <p aria-live="polite" className="sr-only">
-        Question {index + 1} of {items.length}
+        Question {index + 1} of {sitting.length}
         {revealed ? ', answer revealed' : ''}
       </p>
     </div>
@@ -521,14 +532,17 @@ function Recap({
   let rated = 0
   for (const rating of RATINGS) rated = rated + tally[rating.value]
   const recalled = rated - tally.again
+  const retired = done - rated
 
   return (
     <div>
       <h2 className="eyebrow">Sitting complete</h2>
 
       <p className="mt-2 font-display text-4xl font-semibold tabular-nums">
-        {done} <span className="text-xl font-normal text-muted">reviewed</span>
+        {rated} <span className="text-xl font-normal text-muted">reviewed</span>
       </p>
+
+      {retired > 0 && <p className="hint">{retired} put away for good.</p>}
 
       {rated > 0 && (
         <>
@@ -560,15 +574,16 @@ function Recap({
       )}
 
       <p className="mt-5 pt-4 text-sm text-pretty">
-        {recalled === rated && rated > 0 ? (
-          <>You recalled every one of them.</>
-        ) : (
-          <>
-            You recalled <span className="tabular-nums">{recalled}</span> of{' '}
-            <span className="tabular-nums">{rated}</span> without having to
-            start over.
-          </>
-        )}{' '}
+        {rated > 0 &&
+          (recalled === rated ? (
+            <>You recalled every one of them.</>
+          ) : (
+            <>
+              You recalled <span className="tabular-nums">{recalled}</span> of{' '}
+              <span className="tabular-nums">{rated}</span> without having to
+              start over.
+            </>
+          ))}{' '}
         {bestRun >= 2 && (
           <>
             Your best run was{' '}

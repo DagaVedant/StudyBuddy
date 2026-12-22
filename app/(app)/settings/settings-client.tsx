@@ -75,6 +75,17 @@ export default function SettingsClient({
     }
   }
 
+  let providerLabel = ''
+  if (cloud) {
+    providerLabel = cloud.provider
+    if ((CLOUD_PROVIDERS as readonly string[]).includes(cloud.provider)) {
+      providerLabel = PROVIDER_COPY[cloud.provider as CloudProvider].label
+    }
+  }
+
+  let explanationWord = 'explanations'
+  if (trial.explanationsRemaining === 1) explanationWord = 'explanation'
+
   async function save(body: unknown) {
     setBusy(true)
     setError(null)
@@ -181,7 +192,7 @@ export default function SettingsClient({
           <span className="tabular-nums">{trial.worksheetsRemaining}</span>{' '}
           {trial.worksheetsRemaining === 1 ? 'worksheet' : 'worksheets'} and{' '}
           <span className="tabular-nums">{trial.explanationsRemaining}</span>{' '}
-          explanations left. This is a one-time allowance, not monthly. A
+          {explanationWord} left. This is a one-time allowance, not monthly. A
           worksheet counts once no matter how many pages are in it.{' '}
           {afterTrial}
         </p>
@@ -205,7 +216,8 @@ export default function SettingsClient({
         {cloud ? (
           <div className="mt-3 flex items-center gap-3">
             <span className="flex-1 truncate rounded-xl px-3 py-2 text-sm">
-              {cloud.provider} · key ending {cloud.keyLast4}
+              {providerLabel} · key ending {cloud.keyLast4}
+              {cloud.visionModelName && ' · ' + cloud.visionModelName}
               {!cloud.verified && (
                 <span className="text-caution"> · not checked yet</span>
               )}
@@ -220,14 +232,21 @@ export default function SettingsClient({
             </button>
           </div>
         ) : (
-          <div className="mt-3 space-y-3">
+          <form
+            className="mt-3 space-y-3"
+            onSubmit={(event) => {
+              event.preventDefault()
+              if (busy || apiKey.trim().length < 10) return
+              void save({provider, apiKey, model: model.trim() || null})
+            }}
+          >
             <div>
               <label className="label" htmlFor={providerId}>
                 Provider
               </label>
               <select
                 id={providerId}
-                className="field bg-surface text-fg"
+                className="field"
                 value={provider}
                 onChange={(event) => {
                   setProvider(event.target.value as CloudProvider)
@@ -256,10 +275,14 @@ export default function SettingsClient({
                 autoComplete="off"
                 spellCheck={false}
                 placeholder={PROVIDER_COPY[provider].keyPlaceholder}
+                minLength={10}
                 className="field"
                 value={apiKey}
                 onChange={(event) => setApiKey(event.target.value)}
               />
+              <p className="hint text-pretty">
+                At least 10 characters. Paste the full key from your provider.
+              </p>
             </div>
 
             <div>
@@ -283,16 +306,13 @@ export default function SettingsClient({
             </div>
 
             <button
-              type="button"
+              type="submit"
               className="btn btn-primary sm:w-auto sm:px-6"
               disabled={busy || apiKey.trim().length < 10}
-              onClick={() =>
-                void save({provider, apiKey, model: model.trim() || null})
-              }
             >
               {busy ? 'Saving…' : 'Save key'}
             </button>
-          </div>
+          </form>
         )}
       </section>
       )}
@@ -303,7 +323,9 @@ export default function SettingsClient({
 
 export function DeleteAccount({email}: {email: string}) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const keepRef = useRef<HTMLButtonElement>(null)
   const confirmId = useId()
+  const titleId = useId()
 
   const [typed, setTyped] = useState('')
   const [deleting, setDeleting] = useState(false)
@@ -314,6 +336,9 @@ export function DeleteAccount({email}: {email: string}) {
   function openDialog() {
     const dialog = dialogRef.current
     if (dialog) dialog.showModal()
+
+    const keep = keepRef.current
+    if (keep) keep.focus()
   }
 
   function closeDialog() {
@@ -353,7 +378,7 @@ export function DeleteAccount({email}: {email: string}) {
   }
 
   return (
-    <section aria-labelledby="danger-heading" className="mt-8">
+    <section id="delete-account" aria-labelledby="danger-heading" className="mt-8 scroll-mt-4">
       <h2 id="danger-heading" className="mb-4 border-b border-fg/20 pb-2 text-sm font-medium">
         Delete your account
       </h2>
@@ -376,10 +401,13 @@ export function DeleteAccount({email}: {email: string}) {
 
       <dialog
         ref={dialogRef}
+        aria-labelledby={titleId}
         className="card fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-md p-6 text-fg backdrop:bg-black/50"
         onClose={() => setError(null)}
       >
-        <h3 className="text-lg font-semibold tracking-tight">Delete this account?</h3>
+        <h3 id={titleId} className="text-lg font-semibold tracking-tight">
+          Delete this account?
+        </h3>
         <p className="hint mt-1 text-pretty">
           Everything goes: your worksheets and their pages, every question and
           every answer you have marked, your review schedule, and any API key you
@@ -419,8 +447,8 @@ export function DeleteAccount({email}: {email: string}) {
             {deleting ? 'Deleting…' : 'Delete everything'}
           </button>
           <button
+            ref={keepRef}
             type="button"
-            autoFocus
             className="btn btn-secondary touch-manipulation sm:w-auto sm:px-6"
             disabled={deleting}
             onClick={() => closeDialog()}

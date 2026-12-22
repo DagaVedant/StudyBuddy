@@ -3,7 +3,6 @@ import {and, eq, inArray} from 'drizzle-orm'
 import {processingJobs} from '@/lib/schema'
 import {claimWorksheetForManualFallback, guardWorksheet} from '@/lib/queue'
 import {guardRateLimit, WORKSHEET_WRITE_LIMIT} from '@/lib/api'
-import {applyPermanentFailure} from '@/lib/worker/apply'
 import {db} from '@/lib/db'
 
 export async function POST(_request: Request, {params}: {params: Promise<Record<string, string>>}) {
@@ -46,8 +45,6 @@ export async function POST(_request: Request, {params}: {params: Promise<Record<
       })
       .where(eq(processingJobs.id, job.id))
   }
-
-  await applyPermanentFailure(db, {stage: 'extract', userId: guard.userId, worksheetId})
 
   return NextResponse.json({ok: true, next: '/worksheets/' + worksheetId + '/edit'})
 }

@@ -10,10 +10,10 @@ async function AppTopbar() {
 
   return (
     <header className="inset-safe-top bg-bg">
-      <div className="flex h-14 w-full items-center gap-4 px-4 sm:px-6">
+      <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 sm:px-6 md:h-14 md:flex-nowrap md:py-0">
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="order-1 flex shrink-0 items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <Mark className="h-[18px] w-[18px] text-accent" />
           <span className="font-mono text-[0.8125rem] font-bold uppercase tracking-[0.14em]">
@@ -24,7 +24,7 @@ async function AppTopbar() {
         <NavLinks />
 
         <form
-          className="shrink-0"
+          className="order-2 ml-auto shrink-0 md:order-3 md:ml-0"
           action={async () => {
             'use server'
             await signOut({redirectTo: '/signin'})

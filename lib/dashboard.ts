@@ -1,4 +1,4 @@
-import {and, asc, desc, eq, inArray, isNotNull, lte, sql} from 'drizzle-orm'
+import {and, asc, desc, eq, inArray, isNotNull, sql} from 'drizzle-orm'
 
 import {COUNTS_TOWARDS_ACCURACY, IS_QUESTION} from '@/lib/questions/queries'
 import {inReviewQueue} from '@/lib/review'
@@ -126,13 +126,10 @@ export type Overview = {
   questionsTracked: number
   worksheetsUploaded: number
   dueNow: number
-  toPractise: number
   attemptsLogged: number
 }
 
 export async function getOverview(db: Db, userId: string): Promise<Overview> {
-  const now = new Date()
-
   const [counts] = rows<{
     questions_tracked: number
     worksheets_uploaded: number
@@ -156,17 +153,6 @@ export async function getOverview(db: Db, userId: string): Promise<Overview> {
   const [dueNow] = await db
     .select({value: sql<number>`count(*)::int`})
     .from(reviewCards)
-    .where(
-      and(
-        eq(reviewCards.userId, userId),
-        inReviewQueue(userId),
-        lte(reviewCards.dueAt, now),
-      ),
-    )
-
-  const [queued] = await db
-    .select({value: sql<number>`count(*)::int`})
-    .from(reviewCards)
     .where(and(eq(reviewCards.userId, userId), inReviewQueue(userId)))
 
   return {
@@ -174,7 +160,6 @@ export async function getOverview(db: Db, userId: string): Promise<Overview> {
     worksheetsUploaded: Number(counts.worksheets_uploaded),
     attemptsLogged: Number(counts.attempts_logged),
     dueNow: Number(dueNow.value),
-    toPractise: Number(queued.value),
   }
 }
 

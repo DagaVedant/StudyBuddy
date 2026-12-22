@@ -1,15 +1,23 @@
 'use client'
 
+import {useRouter} from 'next/navigation'
 import {useSession} from 'next-auth/react'
-import {useState, type FormEvent} from 'react'
+import {useEffect, useState, type FormEvent} from 'react'
 
 import {submitDob} from '@/lib/auth/actions'
 import {MIN_AGE_YEARS} from '@/lib/auth/policy'
 
 export default function AgeGatePage() {
-  const {update} = useSession()
+  const router = useRouter()
+  const {data: session, status, update} = useSession()
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
+
+  const alreadyHasDob = status === 'authenticated' && session.user.hasDob
+
+  useEffect(() => {
+    if (alreadyHasDob) router.replace('/dashboard')
+  }, [alreadyHasDob, router])
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -39,8 +47,10 @@ export default function AgeGatePage() {
     }
   }
 
+  if (status === 'loading' || alreadyHasDob) return null
+
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center px-6 py-12">
+    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-6 py-12">
       <h1 className="text-2xl font-semibold tracking-tight">One more thing</h1>
       <p className="hint">
         We need your date of birth. StudyBuddy is for people {MIN_AGE_YEARS} and older.

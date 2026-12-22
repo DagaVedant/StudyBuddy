@@ -2,7 +2,7 @@ import {eq} from 'drizzle-orm'
 
 import {runExtraction, runRepairPasses} from '@/lib/worker/pipeline'
 import {worksheets} from '@/lib/schema'
-import {recordUntagged, UNTAGGED_REASON} from '@/lib/worker/apply'
+import {applyPermanentFailure, recordUntagged, UNTAGGED_REASON} from '@/lib/worker/apply'
 import {
   type ClaimedJob,
   claimJob,
@@ -129,15 +129,33 @@ export async function runSolvingJob(
 }
 
 async function runOneServerJob(db: Db, job: ClaimedJob, deadline: number) {
-  const resolved = await resolveProvider(db, job.userId)
+  let resolved = await resolveProvider(db, job.userId)
+
+  if (resolved.executor !== 'server') {
+    const [sheet] = await db
+      .select({tierUsed: worksheets.tierUsed})
+      .from(worksheets)
+      .where(eq(worksheets.id, job.worksheetId))
+      .limit(1)
+
+    if (sheet && sheet.tierUsed === 'trial') {
+      resolved = await resolveProvider(db, job.userId, {trialAlreadyCharged: true})
+    }
+  }
+
   const provider = resolved.provider
 
   if (resolved.executor !== 'server') {
-    await failJob(db, job.id, 'No model is configured for this account anymore.', true)
+    const outcome = await failJob(
+      db,
+      job.id,
+      'No model is configured for this account anymore.',
+      true,
+    )
 
-    await transitionWorksheet(db, job.worksheetId, ['queued', 'processing'], {
-      status: 'failed',
-    })
+    if (outcome.won) {
+      await applyPermanentFailure(db, job)
+    }
 
     return
   }
@@ -223,10 +241,8 @@ async function runOneServerJob(db: Db, job: ClaimedJob, deadline: number) {
   } catch (error) {
     const outcome = await failJob(db, job.id, (error as Error).message)
 
-    if (outcome.permanent) {
-      await transitionWorksheet(db, job.worksheetId, ['queued', 'processing'], {
-        status: 'failed',
-      })
+    if (outcome.permanent && outcome.won) {
+      await applyPermanentFailure(db, job)
     }
   }
 }

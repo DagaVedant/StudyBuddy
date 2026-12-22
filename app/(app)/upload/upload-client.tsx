@@ -21,6 +21,8 @@ type Props = {
   subjects: SubjectGroup[]
   initialSample?: string
   sharedReads?: {calls: number; cap: number}
+  noReader: boolean
+  ownProvider: boolean
 }
 
 const STAGE_LABEL: Record<IngestProgress['stage'], string> = {
@@ -46,7 +48,13 @@ function defaultTitle(files: File[]): string {
   return first.name.replace(/\.[^.]+$/, '').slice(0, 120)
 }
 
-export default function UploadClient({subjects, initialSample, sharedReads}: Props) {
+export default function UploadClient({
+  subjects,
+  initialSample,
+  sharedReads,
+  noReader,
+  ownProvider,
+}: Props) {
   const router = useRouter()
   const titleId = useId()
   const subjectId = useId()
@@ -100,6 +108,8 @@ export default function UploadClient({subjects, initialSample, sharedReads}: Pro
   const addFiles = useCallback((incoming: ArrayLike<File> | null) => {
     if (!incoming || incoming.length === 0) return
     setError(null)
+    setNotice(null)
+    setPending(null)
 
     const accepted: File[] = []
     let refused = 0
@@ -279,6 +289,14 @@ export default function UploadClient({subjects, initialSample, sharedReads}: Pro
     readsLine = sharedReads.calls + ' of ' + sharedReads.cap + ' shared free reads used today.'
   }
 
+  let readerLine = 'Your own worksheet is read by the shared free model, which has a daily limit.'
+  if (noReader) {
+    readerLine =
+      'Reading is not available right now. You can still add its questions by hand after uploading.'
+  } else if (ownProvider) {
+    readerLine = 'Your own worksheet is sent to the AI provider you connected in settings.'
+  }
+
   const sampleCards = []
   for (const sample of SAMPLE_WORKSHEETS) {
     sampleCards.push(
@@ -330,8 +348,8 @@ export default function UploadClient({subjects, initialSample, sharedReads}: Pro
           Or upload your own PDF
         </h2>
         <p className="hint text-pretty">
-          Your own worksheet is read by the shared free model, which has a daily limit.
-          {readsLine && ' ' + readsLine}
+          {readerLine}
+          {!noReader && readsLine && ' ' + readsLine}
         </p>
         <div className="mx-auto mt-4 flex max-w-xs flex-col gap-2">
           <div className="sm:flex-1">
@@ -418,7 +436,7 @@ export default function UploadClient({subjects, initialSample, sharedReads}: Pro
           <select
             id={subjectId}
             name="subject-hint"
-            className="field bg-surface text-fg"
+            className="field"
             disabled={busy}
             value={subject}
             onChange={(event) => setSubject(event.target.value)}
@@ -551,7 +569,7 @@ export default function UploadClient({subjects, initialSample, sharedReads}: Pro
         <button
           type="button"
           className="btn btn-primary touch-manipulation sm:w-auto sm:px-6"
-          disabled={files.length === 0 || busy}
+          disabled={files.length === 0 || busy || pending !== null}
           onClick={start}
         >
           {busy ? 'Working…' : 'Start processing'}

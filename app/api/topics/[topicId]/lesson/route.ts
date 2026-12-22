@@ -1,6 +1,11 @@
 import {NextResponse} from 'next/server'
 import {eq} from 'drizzle-orm'
-import {generateLesson, getLesson, type StoredLesson} from '@/lib/practice'
+import {
+  generateLesson,
+  getLesson,
+  hasOwnExtractedQuestions,
+  type StoredLesson,
+} from '@/lib/practice'
 import {ProviderRefused, ProviderUnavailable} from '@/lib/ai/types'
 import {auth} from '@/auth'
 import {db} from '@/lib/db'
@@ -40,6 +45,13 @@ async function postTopicidLesson(_request: Request, {params}: {params: Promise<R
   const existing = await getLesson(db, topicId, userId)
   if (existing) {
     return NextResponse.json({lesson: serialize(existing)})
+  }
+
+  if (!(await hasOwnExtractedQuestions(db, userId, topicId))) {
+    return NextResponse.json(
+      {error: 'Lessons unlock once one of your questions is filed under this topic.'},
+      {status: 409},
+    )
   }
 
   const limited = await guardRateLimit(

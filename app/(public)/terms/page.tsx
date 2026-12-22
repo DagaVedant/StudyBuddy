@@ -7,11 +7,6 @@ export const metadata = {title: 'Terms · StudyBuddy'}
 export default function TermsPage() {
   const contactAddress = contactEmail()
 
-  let contactLine =
-    'No contact address is set on this deployment. Whoever runs it should set CONTACT_EMAIL.'
-
-  if (contactAddress) contactLine = contactAddress
-
   return (
     <main className="mx-auto w-full max-w-2xl px-6 py-12">
       <h1 className="text-balance text-2xl font-semibold tracking-tight">Terms of use</h1>
@@ -84,8 +79,12 @@ export default function TermsPage() {
           Continuing to use the service after a change means accepting it.
         </p>
 
-        <h2 className="pt-4 text-base font-medium">Contact</h2>
-        <p>{contactLine}</p>
+        {contactAddress && (
+          <>
+            <h2 className="pt-4 text-base font-medium">Contact</h2>
+            <p>{contactAddress}</p>
+          </>
+        )}
       </section>
 
       <p className="hint mt-10 flex gap-4">

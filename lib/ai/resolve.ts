@@ -109,7 +109,15 @@ function trialProvider(db: Db, idle: RawAIProvider): ResolvedProvider {
   return {provider: validated(idle), tier: 'trial', executor: 'none'}
 }
 
-export async function resolveProvider(db: Db, userId: string): Promise<ResolvedProvider> {
+export type ResolveOptions = {
+  trialAlreadyCharged?: boolean
+}
+
+export async function resolveProvider(
+  db: Db,
+  userId: string,
+  options?: ResolveOptions,
+): Promise<ResolvedProvider> {
   const [user] = await db
     .select({trialWorksheetsUsed: users.trialWorksheetsUsed, role: users.role})
     .from(users)
@@ -156,7 +164,10 @@ export async function resolveProvider(db: Db, userId: string): Promise<ResolvedP
   let worksheetsUsed = 0
   if (user && user.trialWorksheetsUsed) worksheetsUsed = user.trialWorksheetsUsed
 
-  if (worksheetsUsed < TRIAL_WORKSHEET_LIMIT) {
+  let trialAllowed = worksheetsUsed < TRIAL_WORKSHEET_LIMIT
+  if (options && options.trialAlreadyCharged) trialAllowed = true
+
+  if (trialAllowed) {
     return trialProvider(db, idle)
   }
 

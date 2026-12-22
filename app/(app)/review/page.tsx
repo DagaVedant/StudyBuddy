@@ -66,7 +66,7 @@ export default async function ReviewPage({
   if (waiting > queue.length) shown = queue.length + ' of ' + waiting
 
   return (
-    <main className="w-full px-4 py-8 sm:px-6">
+    <main className="mx-auto w-full max-w-3xl px-6 py-10">
       <PageHead eyebrow="Review" title={heading} />
 
       {topic && (
@@ -87,7 +87,7 @@ export default async function ReviewPage({
         </p>
       )}
 
-      <ReviewSession items={queue} topicName={topicName} />
+      <ReviewSession key={topicId || 'all'} items={queue} topicName={topicName} />
     </main>
   )
 }

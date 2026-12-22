@@ -238,8 +238,15 @@ export async function failJob(db: Db, jobId: string, message: string, force = fa
   let permanent = false
   if (force || attempts >= MAX_ATTEMPTS) permanent = true
 
+  const live = and(
+    eq(processingJobs.id, jobId),
+    inArray(processingJobs.status, ['claimed', 'running']),
+  )
+
+  let won: {id: string}[] = []
+
   if (permanent) {
-    await db
+    won = await db
       .update(processingJobs)
       .set({
         status: 'failed',
@@ -248,9 +255,10 @@ export async function failJob(db: Db, jobId: string, message: string, force = fa
         claimedAt: null,
         completedAt: new Date(),
       })
-      .where(eq(processingJobs.id, jobId))
+      .where(live)
+      .returning({id: processingJobs.id})
   } else {
-    await db
+    won = await db
       .update(processingJobs)
       .set({
         status: 'pending',
@@ -258,10 +266,11 @@ export async function failJob(db: Db, jobId: string, message: string, force = fa
         claimedBy: null,
         claimedAt: null,
       })
-      .where(eq(processingJobs.id, jobId))
+      .where(live)
+      .returning({id: processingJobs.id})
   }
 
-  return {permanent: permanent}
+  return {permanent: permanent, won: won.length > 0}
 }
 
 export type AbandonedJob = {

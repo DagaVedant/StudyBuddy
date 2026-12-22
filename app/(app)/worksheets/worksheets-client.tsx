@@ -154,6 +154,8 @@ export function DeleteWorksheetButton({
 }) {
   const router = useRouter()
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const cancelRef = useRef<HTMLButtonElement>(null)
+  const titleId = useId()
 
   const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -161,6 +163,9 @@ export function DeleteWorksheetButton({
   function openDialog() {
     const dialog = dialogRef.current
     if (dialog) dialog.showModal()
+
+    const cancel = cancelRef.current
+    if (cancel) cancel.focus()
   }
 
   function closeDialog() {
@@ -196,6 +201,7 @@ export function DeleteWorksheetButton({
 
       <dialog
         ref={dialogRef}
+        aria-labelledby={titleId}
         className="card fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-sm p-6 text-fg backdrop:bg-black/50"
         onClose={() => setError(null)}
         onClick={(event) => {
@@ -222,7 +228,7 @@ export function DeleteWorksheetButton({
               <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" />
             </svg>
           </span>
-          <h2 className="mt-3 text-lg font-semibold tracking-tight">
+          <h2 id={titleId} className="mt-3 text-lg font-semibold tracking-tight">
             Delete this worksheet?
           </h2>
           <p className="hint mt-1 text-pretty">
@@ -250,8 +256,8 @@ export function DeleteWorksheetButton({
             {deleting ? 'Deleting…' : 'Delete'}
           </button>
           <button
+            ref={cancelRef}
             type="button"
-            autoFocus
             className="btn btn-secondary touch-manipulation sm:w-auto sm:px-6"
             disabled={deleting}
             onClick={() => closeDialog()}

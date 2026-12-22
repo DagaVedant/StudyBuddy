@@ -22,7 +22,7 @@ export function NavLinks() {
     if (pathname.startsWith(item.href + '/')) active = true
 
     let className =
-      'block whitespace-nowrap px-3 py-2 font-mono text-[0.6875rem] uppercase tracking-[0.12em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent '
+      'block whitespace-nowrap px-1.5 py-2 font-mono text-[0.625rem] uppercase tracking-[0.08em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-3 sm:text-[0.6875rem] sm:tracking-[0.12em] '
 
     if (active) {
       className = className + 'font-bold text-fg'
@@ -44,8 +44,8 @@ export function NavLinks() {
   }
 
   return (
-    <nav aria-label="Main" className="min-w-0 flex-1">
-      <ul className="flex flex-wrap items-center gap-1 text-sm md:justify-center">
+    <nav aria-label="Main" className="order-3 w-full min-w-0 md:order-2 md:w-auto md:flex-1">
+      <ul className="flex flex-wrap items-center justify-between gap-x-0.5 text-sm max-[359px]:justify-center md:justify-center md:gap-x-1">
         {items}
       </ul>
     </nav>

@@ -1,7 +1,7 @@
 'use client'
 import {PageHead} from '@/components/page-head'
 
-import {useId, useState} from 'react'
+import {useId, useState, type FormEvent} from 'react'
 
 import {AccuracyLabel, Meter} from '@/components/meter'
 import type {AccountAccuracy} from '@/lib/dashboard'
@@ -73,6 +73,7 @@ export default function ProfileClient({
 }: Props) {
   const nameId = useId()
   const usernameId = useId()
+  const errorId = useId()
 
   let startingName = ''
   if (name) startingName = name
@@ -122,12 +123,27 @@ export default function ProfileClient({
         throw new Error(message)
       }
 
+      const body = (await response.json()) as {name?: string | null; username?: string | null}
+
+      let savedName = ''
+      if (body.name) savedName = body.name
+
+      let savedUsername = ''
+      if (body.username) savedUsername = body.username
+
+      setNameValue(savedName)
+      setUsernameValue(savedUsername)
       setSaved(true)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save your profile.')
     } finally {
       setBusy(false)
     }
+  }
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    void save()
   }
 
   return (
@@ -146,7 +162,7 @@ export default function ProfileClient({
           </div>
         </div>
 
-        <div className="mt-5 space-y-4">
+        <form className="mt-5 space-y-4" onSubmit={onSubmit}>
           <div>
             <label htmlFor={nameId} className="label">
               Name
@@ -181,6 +197,8 @@ export default function ProfileClient({
               }}
               maxLength={20}
               placeholder="A handle, not a login"
+              aria-invalid={error !== null}
+              aria-describedby={error !== null ? errorId : undefined}
               className="field"
             />
             <p className="hint text-pretty">
@@ -190,7 +208,7 @@ export default function ProfileClient({
           </div>
 
           {error && (
-            <p role="alert" className="text-sm text-danger">
+            <p id={errorId} role="alert" className="text-sm text-danger">
               {error}
             </p>
           )}
@@ -201,14 +219,13 @@ export default function ProfileClient({
           )}
 
           <button
-            type="button"
-            onClick={save}
+            type="submit"
             disabled={busy}
             className="btn btn-primary sm:w-auto sm:px-6"
           >
             {busy ? 'Saving…' : 'Save'}
           </button>
-        </div>
+        </form>
       </div>
 
       <section aria-labelledby="stats-heading" className="mt-8">

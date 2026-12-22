@@ -185,11 +185,14 @@ export function StudyCalendar({
   let bestWord = 'days'
   if (best === 1) bestWord = 'day'
 
+  let questionWord = 'questions'
+  if (total === 1) questionWord = 'question'
+
   return (
     <div>
       <dl className="mb-3 flex flex-wrap gap-x-6 gap-y-1">
-        <Figure label="Current run" value={streak} unit="days" />
-        <Figure label="Best run" value={best} unit="days" />
+        <Figure label="Current run" value={streak} unit={streakWord} />
+        <Figure label="Best run" value={best} unit={bestWord} />
         <Figure label="Days studied" value={studied} unit={'of ' + weeks * 7} />
       </dl>
 
@@ -211,13 +214,13 @@ export function StudyCalendar({
 
       <p className="sr-only">
         You have studied on {studied} of the last {weeks * 7} days, {total}{' '}
-        questions in total. Your current run is {streak} {streakWord} and your
+        {questionWord} in total. Your current run is {streak} {streakWord} and your
         best run in this period is {best} {bestWord}.
       </p>
 
       <div
         aria-hidden="true"
-        className="mt-2 flex items-center justify-end gap-1.5"
+        className="mt-2 flex items-center justify-start gap-1.5"
       >
         <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-muted">
           Lighter

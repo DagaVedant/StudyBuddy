@@ -31,7 +31,7 @@ function TopicLabel({node}: {node: TopicTreeNode}) {
   if (node.attempts === 0) {
     return (
       <span className="flex min-w-0 flex-1 items-baseline gap-2">
-        <span className="min-w-0 flex-1 truncate text-sm">{node.name}</span>
+        <span className="min-w-0 flex-1 text-sm break-words">{node.name}</span>
         <span className="shrink-0 text-xs text-muted">Not started</span>
       </span>
     )
@@ -42,7 +42,7 @@ function TopicLabel({node}: {node: TopicTreeNode}) {
 
   return (
     <span className="flex min-w-0 flex-1 items-baseline gap-2">
-      <span className="min-w-0 flex-1 truncate text-sm">{node.name}</span>
+      <span className="min-w-0 flex-1 text-sm break-words">{node.name}</span>
       <AccuracyLabel accuracy={accuracy} ranked={node.ranked} attempts={node.attempts} />
     </span>
   )
@@ -81,11 +81,11 @@ function TopicRow({
   }
 
   return (
-    <details open={node.depth < defaultOpenDepth} className="group">
+    <details open={node.depth < defaultOpenDepth} className="group/topic">
       <summary className="flex cursor-pointer items-baseline gap-2 rounded py-1 marker:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
         <span
           aria-hidden="true"
-          className="shrink-0 text-xs text-muted transition-transform group-open:rotate-90"
+          className="shrink-0 text-xs text-muted transition-transform group-open/topic:rotate-90"
         >
           ▶
         </span>

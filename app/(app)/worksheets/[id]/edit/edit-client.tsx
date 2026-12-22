@@ -155,6 +155,36 @@ function carriedAnswer(
   return null
 }
 
+function typeSwitchPatch(question: EditableQuestion, nextType: QuestionType) {
+  let choices = question.choices
+  let correctAnswer = question.correctAnswer
+
+  if (nextType === 'multiple_choice') {
+    if (choices.length === 0) {
+      correctAnswer = null
+    } else {
+      let matchesLabel = false
+      let marked: string | null = null
+      for (const choice of choices) {
+        if (choice.label === correctAnswer) matchesLabel = true
+        if (choice.isCorrect && marked === null) marked = choice.label
+      }
+      if (!matchesLabel) correctAnswer = marked
+    }
+  } else {
+    choices = []
+    for (const choice of question.choices) {
+      if (choice.label === correctAnswer) correctAnswer = null
+    }
+  }
+
+  return {
+    questionType: nextType,
+    choices: choices,
+    correctAnswer: correctAnswer,
+  }
+}
+
 function useQuestionEditor(
   worksheetId: string,
   initialQuestions: EditableQuestion[],
@@ -576,7 +606,10 @@ function PageCanvas({
   }
 
   return (
-    <section aria-labelledby="page-heading" className="min-w-0">
+    <section
+      aria-labelledby="page-heading"
+      className="min-w-0 lg:sticky lg:top-20 lg:self-start"
+    >
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 id="page-heading" className="truncate text-sm font-medium">
           <span className="text-muted">{worksheetTitle} · </span>
@@ -760,7 +793,7 @@ const QuestionCard = memo(function QuestionCard({
           </button>
         </div>
 
-        {question.choices.length > 0 && (
+        {question.questionType === 'multiple_choice' && question.choices.length > 0 && (
           <ul className="mt-2 space-y-0.5 pl-8 text-xs">
             {question.choices.map((choice) => (
               <li
@@ -822,11 +855,13 @@ const QuestionCard = memo(function QuestionCard({
             </label>
             <select
               id={'type-' + question.id}
-              className="field bg-surface text-fg"
+              className="field"
               value={question.questionType}
-              onChange={(event) =>
-                onUpdate(question.id, {questionType: event.target.value as QuestionType})
-              }
+              onChange={(event) => {
+                const nextType = event.target.value as QuestionType
+                if (nextType === question.questionType) return
+                onUpdate(question.id, typeSwitchPatch(question, nextType))
+              }}
             >
               {QUESTION_TYPES.map((type) => (
                 <option key={type.value} value={type.value}>
@@ -1100,6 +1135,7 @@ type Props = {
   pages: EditablePage[]
   initialQuestions: EditableQuestion[]
   topics: TopicChoice[]
+  expectedQuestionCount: number
   focusId?: string | null
 }
 
@@ -1109,6 +1145,7 @@ export default function EditClient({
   pages,
   initialQuestions,
   topics,
+  expectedQuestionCount,
   focusId = null,
 }: Props) {
   const editor = useQuestionEditor(worksheetId, initialQuestions)
@@ -1282,6 +1319,11 @@ export default function EditClient({
   let noun = 'questions'
   if (questions.length === 1) noun = 'question'
 
+  let overCount = 0
+  if (expectedQuestionCount && questions.length > expectedQuestionCount) {
+    overCount = questions.length - expectedQuestionCount
+  }
+
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_28rem]">
       <PageCanvas
@@ -1308,6 +1350,19 @@ export default function EditClient({
             {editor.saveState === 'error' && 'Not saved'}
           </span>
         </div>
+
+        {overCount > 0 && (
+          <p
+            role="status"
+            className="rounded-xl border border-caution/50 px-3 py-2 text-sm text-pretty"
+          >
+            That is <span className="font-medium tabular-nums">{overCount} more</span>{' '}
+            than the {expectedQuestionCount} you said this paper has, so one was
+            probably picked up twice or had its number misread. Deleting the wrong one
+            would lose a real question, so nothing was removed. Worth checking for a
+            duplicate before you confirm.
+          </p>
+        )}
 
         {editor.error && (
           <p

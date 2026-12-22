@@ -370,12 +370,12 @@ export async function applyPermanentFailure(db: Db, job: FailedJob) {
       .where(eq(worksheets.id, job.worksheetId))
       .limit(1)
 
-    if (worksheet && worksheet.tierUsed === 'trial') {
-      await refundTrial(db, job.userId, 'worksheets', 1)
-    }
-
-    await transitionWorksheet(db, job.worksheetId, ['queued', 'processing'], {
+    const moved = await transitionWorksheet(db, job.worksheetId, ['queued', 'processing'], {
       status: 'failed',
     })
+
+    if (moved && worksheet && worksheet.tierUsed === 'trial') {
+      await refundTrial(db, job.userId, 'worksheets', 1)
+    }
   }
 }

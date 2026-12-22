@@ -186,13 +186,11 @@ export default async function EditPage({
     })
   }
 
-  let overCount = 0
-  if (worksheet.expectedQuestionCount) {
-    overCount = initialQuestions.length - worksheet.expectedQuestionCount
-  }
-
   let focusId = null
   if (focus) focusId = focus
+
+  let expectedQuestionCount = 0
+  if (worksheet.expectedQuestionCount) expectedQuestionCount = worksheet.expectedQuestionCount
 
   let heading = 'Add your questions'
   let intro =
@@ -201,15 +199,8 @@ export default async function EditPage({
   if (initialQuestions.length > 0) {
     heading = 'Edit what we found'
 
-    let noun = 'questions'
-    if (initialQuestions.length === 1) noun = 'question'
-
     intro =
-      'We pulled ' +
-      initialQuestions.length +
-      ' ' +
-      noun +
-      ' off the page automatically. Compare them against the original. Fix anything that came out wrong, and drag a box on the page if one was missed. Nothing counts toward your stats until you confirm.'
+      'We pulled questions off the page automatically. Compare them against the original. Fix anything that came out wrong, and drag a box on the page if one was missed. Nothing counts toward your stats until you confirm.'
   }
 
   return (
@@ -226,25 +217,13 @@ export default async function EditPage({
       <h1 className="text-balance text-2xl font-semibold tracking-tight">{heading}</h1>
       <p className="hint mb-6 text-pretty">{intro}</p>
 
-      {overCount > 0 && (
-        <p
-          role="status"
-          className="mb-6 rounded-xl border border-caution/50 px-3 py-2 text-sm text-pretty"
-        >
-          That is <span className="font-medium tabular-nums">{overCount} more</span>{' '}
-          than the {worksheet.expectedQuestionCount} you said this paper has, so
-          one was probably picked up twice or had its number misread. Deleting
-          the wrong one would lose a real question, so nothing was removed.
-          Worth checking for a duplicate before you confirm.
-        </p>
-      )}
-
       <EditClient
         worksheetId={id}
         worksheetTitle={worksheet.title}
         pages={pages}
         initialQuestions={initialQuestions}
         topics={await leafTopics()}
+        expectedQuestionCount={expectedQuestionCount}
         focusId={focusId}
       />
     </main>

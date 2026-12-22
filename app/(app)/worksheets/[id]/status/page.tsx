@@ -134,8 +134,9 @@ export default async function StatusPage({
       {failed ? (
         <>
           <p className="mt-6 rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">
-            {jobError} This worksheet was not counted
-            against your trial.
+            {jobError}
+            {worksheet.tierUsed === 'trial' &&
+              ' This worksheet was not counted against your trial.'}
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <Link

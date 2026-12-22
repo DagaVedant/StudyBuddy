@@ -223,7 +223,7 @@ export function CheckClient({
           href={'/worksheets/' + worksheetId + '/edit'}
           className="btn btn-primary mt-4 inline-flex"
         >
-          Back to the worksheet
+          Continue to confirm
         </Link>
 
         <div className="mt-4 pt-4">
@@ -321,7 +321,7 @@ export function CheckClient({
             <p className="mt-1 text-muted">
               From{' '}
               <Link
-                href={'/worksheets/' + question.duplicateOf.worksheetId}
+                href={'/worksheets/' + question.duplicateOf.worksheetId + '/status'}
                 className="text-accent hover:text-fg"
               >
                 {question.duplicateOf.worksheetTitle}
@@ -356,7 +356,7 @@ export function CheckClient({
         </button>
       </div>
 
-      <p className="hint">
+      <p className="hint" aria-live="polite">
         Press <kbd>Y</kbd> to accept, arrow keys to move. {remaining} left to check.
       </p>
 

@@ -1,17 +1,25 @@
 'use client'
 
 import Link from 'next/link'
+import {useRouter} from 'next/navigation'
 import {useSession} from 'next-auth/react'
-import {useId, useState, type FormEvent} from 'react'
+import {useEffect, useId, useState, type FormEvent} from 'react'
 
 import {acceptTerms} from '@/lib/auth/actions'
 
 export default function TermsGatePage() {
-  const {update} = useSession()
+  const router = useRouter()
+  const {data: session, status, update} = useSession()
   const agreeId = useId()
   const [checked, setChecked] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
+
+  const alreadyAccepted = status === 'authenticated' && session.user.hasAcceptedTerms
+
+  useEffect(() => {
+    if (alreadyAccepted) router.replace('/dashboard')
+  }, [alreadyAccepted, router])
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -41,8 +49,10 @@ export default function TermsGatePage() {
     }
   }
 
+  if (status === 'loading' || alreadyAccepted) return null
+
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center px-6 py-12">
+    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-6 py-12">
       <h1 className="text-2xl font-semibold tracking-tight">Before you continue</h1>
       <p className="hint">
         StudyBuddy runs on a few rules, including only uploading worksheets

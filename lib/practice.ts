@@ -6,6 +6,7 @@ import {
   normalizeForCompare,
   normalizeOptionText,
 } from '@/lib/questions/shape'
+import {IS_QUESTION} from '@/lib/questions/queries'
 import {
   type AIProvider,
   type GeneratedQuestion,
@@ -292,6 +293,27 @@ async function store(
 
     return created
   })
+}
+
+export async function hasOwnExtractedQuestions(
+  db: Db,
+  userId: string,
+  topicId: string,
+): Promise<boolean> {
+  const [row] = await db
+    .select({value: sql<number>`count(*)::int`})
+    .from(questions)
+    .innerJoin(questionTopics, eq(questionTopics.questionId, questions.id))
+    .where(
+      and(
+        eq(questions.userId, userId),
+        eq(questions.origin, 'extracted'),
+        eq(questionTopics.topicId, topicId),
+        IS_QUESTION,
+      ),
+    )
+
+  return Number(row.value) > 0
 }
 
 export async function countGenerated(db: Db, userId: string, topicId: string) {

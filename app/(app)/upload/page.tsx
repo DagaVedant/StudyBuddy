@@ -110,6 +110,8 @@ export default async function UploadPage({searchParams}: Props) {
         subjects={subjectGroups()}
         initialSample={initialSample}
         sharedReads={sharedReads}
+        noReader={noReader}
+        ownProvider={resolved.tier === 'cloud'}
       />
     </main>
   )

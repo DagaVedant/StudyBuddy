@@ -9,7 +9,7 @@ import {summarize} from '@/lib/ranking'
 import {answerChoices, attempts, questionTopics, questions, topics, worksheets} from '@/lib/schema'
 import {CHOICE_ORDER} from '@/lib/questions/queries'
 import {pathBySlug} from '@/lib/taxonomy'
-import {countGenerated, getLesson} from '@/lib/practice'
+import {countGenerated, getLesson, hasOwnExtractedQuestions} from '@/lib/practice'
 import {Prose} from '@/components/prose'
 import {RevisitQuestion} from '@/components/revisit-question'
 import {GenerateLessonButton} from '@/components/generate-lesson'
@@ -36,6 +36,7 @@ export default async function TopicPage({
   if (!path) path = topic.name
   const lesson = await getLesson(db, topicId, userId)
   const generated = await countGenerated(db, userId, topicId)
+  const hasQuestions = await hasOwnExtractedQuestions(db, userId, topicId)
 
   const [tally] = await db
     .select({
@@ -122,7 +123,7 @@ export default async function TopicPage({
   if (lesson && lesson.model) lessonModel = lesson.model
 
   let practiceLine =
-    'Every question above came off a paper you uploaded. This writes new ones on the same topic so there is something to practise on once you have worked through your own.'
+    'This writes new questions on the same topic so there is something to practise once you have worked through your own.'
 
   if (generated > 0) {
     practiceLine =
@@ -131,7 +132,7 @@ export default async function TopicPage({
   }
 
   return (
-    <main className="w-full px-4 py-8 sm:px-6">
+    <main className="mx-auto w-full max-w-3xl px-6 py-10">
       <nav aria-label="Breadcrumb" className="mb-4 text-sm">
         <Link
           href="/dashboard"
@@ -189,12 +190,21 @@ export default async function TopicPage({
           <h2 id="lesson-heading" className="text-sm font-medium">
             How this works
           </h2>
-          <p className="hint mt-1 text-pretty">
-            Nobody has written an explanation for this topic yet.
-          </p>
-          <div className="mt-3">
-            <GenerateLessonButton topicId={topicId} />
-          </div>
+          {hasQuestions ? (
+            <>
+              <p className="hint mt-1 text-pretty">
+                Nobody has written an explanation for this topic yet.
+              </p>
+              <div className="mt-3">
+                <GenerateLessonButton topicId={topicId} />
+              </div>
+            </>
+          ) : (
+            <p className="hint mt-1 text-pretty">
+              You have no questions filed under this topic yet, so there is nothing
+              to write a lesson from.
+            </p>
+          )}
         </section>
       )}
 
@@ -249,8 +259,7 @@ export default async function TopicPage({
           )}
 
           <p className="hint mt-6 text-pretty">
-            Written by {lessonModel}, not by a teacher. Each question below says which
-            paper it came from.
+            Written by {lessonModel}, not by a teacher.
           </p>
         </section>
       )}
@@ -260,9 +269,16 @@ export default async function TopicPage({
           Practice questions
         </h2>
         <p className="hint mt-1 text-pretty">{practiceLine}</p>
-        <div className="mt-3">
-          <GeneratePracticeButton topicId={topicId} />
-        </div>
+        {hasQuestions ? (
+          <div className="mt-3">
+            <GeneratePracticeButton topicId={topicId} />
+          </div>
+        ) : (
+          <p className="hint mt-1 text-pretty">
+            Practice questions unlock once one of your questions is filed under this
+            topic.
+          </p>
+        )}
       </section>
 
       <section aria-labelledby="vault-heading" className="mt-6">
@@ -307,14 +323,16 @@ export default async function TopicPage({
           </ul>
         )}
 
-        <div className="mt-4">
-          <Link
-            href={'/review?topic=' + topicId}
-            className="btn btn-primary sm:w-auto sm:px-6"
-          >
-            Review these now
-          </Link>
-        </div>
+        {vault.length > 0 && (
+          <div className="mt-4">
+            <Link
+              href={'/review?topic=' + topicId}
+              className="btn btn-primary sm:w-auto sm:px-6"
+            >
+              Review these now
+            </Link>
+          </div>
+        )}
       </section>
     </main>
   )

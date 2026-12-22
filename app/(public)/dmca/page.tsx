@@ -7,11 +7,6 @@ export const metadata = {title: 'Copyright (DMCA) · StudyBuddy'}
 export default function DmcaPage() {
   const contactAddress = contactEmail()
 
-  let contactLine =
-    'No contact address is set on this deployment. Whoever runs it should set CONTACT_EMAIL.'
-
-  if (contactAddress) contactLine = contactAddress
-
   return (
     <main className="mx-auto w-full max-w-2xl px-6 py-12">
       <h1 className="text-balance text-2xl font-semibold tracking-tight">
@@ -79,7 +74,7 @@ export default function DmcaPage() {
         </p>
 
         <h2 className="pt-4 text-base font-medium">Where to send it</h2>
-        <p>{contactLine}</p>
+        <p>{contactAddress ? contactAddress : 'No contact address has been published yet.'}</p>
       </section>
 
       <p className="hint mt-10 flex gap-4">

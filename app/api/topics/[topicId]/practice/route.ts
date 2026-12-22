@@ -1,7 +1,12 @@
 import {NextResponse} from 'next/server'
 import {eq} from 'drizzle-orm'
 import {z} from 'zod'
-import {generatePractice, PRACTICE_BATCH, PRACTICE_BATCH_MAX} from '@/lib/practice'
+import {
+  generatePractice,
+  hasOwnExtractedQuestions,
+  PRACTICE_BATCH,
+  PRACTICE_BATCH_MAX,
+} from '@/lib/practice'
 import {ProviderRefused, ProviderUnavailable} from '@/lib/ai/types'
 import {auth} from '@/auth'
 import {db} from '@/lib/db'
@@ -46,6 +51,16 @@ async function postTopicidPractice(request: Request, {params}: {params: Promise<
 
   if (!topic) {
     return NextResponse.json({error: 'Not found'}, {status: 404})
+  }
+
+  if (!(await hasOwnExtractedQuestions(db, userId, topicId))) {
+    return NextResponse.json(
+      {
+        error:
+          'Practice questions unlock once one of your questions is filed under this topic.',
+      },
+      {status: 409},
+    )
   }
 
   const resolved = await resolveProvider(db, userId)

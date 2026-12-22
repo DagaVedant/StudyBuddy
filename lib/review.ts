@@ -62,6 +62,7 @@ export type ReviewItem = {
   questionId: string
   promptText: string
   questionType: string
+  origin: string
   correctAnswer: string | null
   answerSource: string
   choices: ReviewChoice[]
@@ -113,6 +114,7 @@ export async function getDueCards(
       lastReview: reviewCards.lastReview,
       promptText: questions.promptText,
       questionType: questions.questionType,
+      origin: questions.origin,
       correctAnswer: questions.correctAnswer,
       answerSource: questions.answerSource,
     })
@@ -241,6 +243,7 @@ export async function getDueCards(
       questionId: card.questionId,
       promptText: card.promptText,
       questionType: card.questionType,
+      origin: card.origin,
       correctAnswer: card.correctAnswer,
       answerSource: card.answerSource,
       choices: cardChoices,
