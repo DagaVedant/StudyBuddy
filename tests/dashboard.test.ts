@@ -1,9 +1,9 @@
 import {strict as assert} from 'node:assert'
 import test from 'node:test'
 
-import {getOverview, getTopicStats} from '@/lib/dashboard'
+import {getDistractorPatterns, getOverview, getTopicStats} from '@/lib/dashboard'
 import {type Db} from '@/lib/db'
-import {attempts, questionTopics, questions, topics} from '@/lib/schema'
+import {answerChoices, attempts, questionTopics, questions, topics} from '@/lib/schema'
 
 import {freshDb, makeUser, makeWorksheet, uid} from './support/db'
 
@@ -81,4 +81,43 @@ test('totals track the questions actually answered', async () => {
 
   const [stats] = await getTopicStats(db, userId)
   assert.equal(stats.wrong, 3)
+})
+
+test('the same wrong choice on the same question across worksheets counts as a repeat', async () => {
+  const db = await freshDb()
+  const userId = await makeUser(db)
+  const first = await makeWorksheet(db, userId)
+  const second = await makeWorksheet(db, userId)
+
+  for (const worksheetId of [first, second]) {
+    const questionId = uid('q')
+    await db.insert(questions).values({
+      id: questionId,
+      userId,
+      worksheetId,
+      ordinal: 1,
+      promptText: 'Simplify the ratio 18:24',
+      questionType: 'multiple_choice',
+      origin: 'extracted',
+    })
+
+    const [choice] = await db
+      .insert(answerChoices)
+      .values({questionId, label: 'A', text: '2:3'})
+      .returning({id: answerChoices.id})
+
+    await db.insert(attempts).values({
+      id: uid('attempt'),
+      userId,
+      questionId,
+      outcome: 'wrong',
+      selectedChoiceId: choice.id,
+      source: 'markup',
+    })
+  }
+
+  const patterns = await getDistractorPatterns(db, userId)
+  assert.equal(patterns.length, 1)
+  assert.equal(patterns[0].timesChosen, 2)
+  assert.equal(patterns[0].choiceLabel, 'A')
 })

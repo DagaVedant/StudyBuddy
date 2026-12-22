@@ -306,7 +306,7 @@ export async function getDistractorPatterns(
   return rows<DistractorPattern>(
     await db.execute(sql`
       select
-        q.id            as "questionId",
+        min(q.id)       as "questionId",
         q.prompt_text   as "promptText",
         c.label         as "choiceLabel",
         c.text          as "choiceText",
@@ -315,7 +315,7 @@ export async function getDistractorPatterns(
       join answer_choices c on c.id = a.selected_choice_id
       join questions q on q.id = a.question_id and q.origin = 'extracted'
       where a.user_id = ${userId} and a.outcome = 'wrong'
-      group by q.id, q.prompt_text, c.label, c.text
+      group by q.prompt_text, c.label, c.text
       having count(*) > 1
       order by count(*) desc
       limit ${limit}
