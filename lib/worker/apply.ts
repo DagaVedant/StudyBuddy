@@ -307,8 +307,8 @@ export async function deletableQuestionIds(db: Db, ids: string[]) {
   return free
 }
 
-export const VERIFYING_AT = 0.8
-export const CLASSIFYING_AT = 0.95
+const VERIFYING_AT = 0.8
+const CLASSIFYING_AT = 0.95
 
 export type JobPhase = 'reading' | 'verifying' | 'classifying'
 

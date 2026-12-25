@@ -265,7 +265,7 @@ export function firstQuestionAt(text: string): number {
   return starts[0].at
 }
 
-export function countQuestionStarts(text: string): number {
+function countQuestionStarts(text: string): number {
   return questionStartsOn(text).length
 }
 

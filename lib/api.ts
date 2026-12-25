@@ -242,7 +242,7 @@ export function authenticateCron(request: Request): CronAuth {
   return {ok: true, status: 200, message: ''}
 }
 
-export function clientIp(headers: Headers) {
+function clientIp(headers: Headers) {
   const forwarded = headers.get('x-forwarded-for')
 
   if (forwarded) {

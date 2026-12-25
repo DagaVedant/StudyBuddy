@@ -36,7 +36,6 @@ const MAX_ATTEMPTS = 3
 
 export const CLAIM_TTL_MS = 15 * 60000
 
-
 export type EnqueueArgs = {
   worksheetId: string
   userId: string

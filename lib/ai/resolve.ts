@@ -49,7 +49,7 @@ export function cloudExtractionEnabled() {
   return process.env.ENABLE_CLOUD_EXTRACTION === 'true'
 }
 
-export function mockEnabled() {
+function mockEnabled() {
   return process.env.ENABLE_MOCK_AI === 'true'
 }
 
@@ -60,14 +60,14 @@ function operatorKey() {
   return value.trim()
 }
 
-export function operatorModel() {
+function operatorModel() {
   const value = process.env.OPENROUTER_MODEL
   if (value) return value.trim()
 
   return DEFAULT_CLOUD_MODEL.openrouter
 }
 
-export function operatorFallbackModels() {
+function operatorFallbackModels() {
   const value = process.env.OPENROUTER_FALLBACK_MODELS
   if (!value) return []
 
@@ -174,7 +174,7 @@ export async function resolveProvider(
   return {provider: validated(new NullProvider()), tier: 'free', executor: 'none'}
 }
 
-export function cloudProvider(
+function cloudProvider(
   provider: CloudProvider,
   apiKey: string,
   model?: string,

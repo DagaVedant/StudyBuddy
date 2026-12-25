@@ -474,11 +474,11 @@ function useQuestionEditor(
 
     if (!(await flush())) {
       setConfirming(false)
-      setError(
-        (current) =>
-          current ??
-          "Some changes didn't save. Fix them and try again.",
-      )
+      setError((current) => {
+        if (current !== null) return current
+
+        return "Some changes didn't save. Fix them and try again."
+      })
       return
     }
 

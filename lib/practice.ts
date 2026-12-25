@@ -65,7 +65,7 @@ async function findPracticeWorksheet(db: Db, userId: string) {
   return existing.id
 }
 
-export async function practiceWorksheetId(db: Db, userId: string): Promise<string> {
+async function practiceWorksheetId(db: Db, userId: string): Promise<string> {
   const existing = await findPracticeWorksheet(db, userId)
   if (existing) return existing
 
@@ -146,7 +146,7 @@ function batchSize(count: number | undefined) {
   return wanted
 }
 
-export async function practiceInput(
+async function practiceInput(
   db: Db,
   request: PracticeRequest,
 ): Promise<PracticeInput> {
@@ -169,7 +169,7 @@ export async function practiceInput(
   }
 }
 
-export async function acceptPractice(
+async function acceptPractice(
   db: Db,
   author: PracticeAuthor,
   request: PracticeRequest,
@@ -665,7 +665,7 @@ export async function getLesson(db: Db, topicId: string, userId: string | null) 
   return lessonFor(db, topicId, userId)
 }
 
-export async function lessonInput(db: Db, topicId: string): Promise<LessonInput> {
+async function lessonInput(db: Db, topicId: string): Promise<LessonInput> {
   const [topic] = await db
     .select({name: topics.name, slug: topics.slug})
     .from(topics)
@@ -684,7 +684,7 @@ export async function lessonInput(db: Db, topicId: string): Promise<LessonInput>
   }
 }
 
-export async function storeLesson(
+async function storeLesson(
   db: Db,
   topicId: string,
   userId: string | null,

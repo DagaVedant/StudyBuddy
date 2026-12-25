@@ -32,7 +32,7 @@ function isBox(value: unknown): boolean {
   return true
 }
 
-export const extractedQuestionSchema = z.object({
+const extractedQuestionSchema = z.object({
   ordinal: z.coerce
     .number()
     .catch(0)
@@ -203,7 +203,7 @@ const confidenceSchema = z.preprocess((value) => {
   return normalized
 }, z.number().min(0).max(1))
 
-export const classificationSchema = z.object({
+const classificationSchema = z.object({
   topic_slug: z.string().nullable(),
   confidence: confidenceSchema.default(0),
   abstain: z.boolean().default(false),
@@ -298,7 +298,7 @@ function parseAnswerBatch(raw: unknown): BatchedSolution[] {
   return solutions
 }
 
-export const lessonSchema = z.object({
+const lessonSchema = z.object({
   body_md: z.string().min(1).max(20000),
   examples: z
     .array(
@@ -324,7 +324,7 @@ export const lessonSchema = z.object({
 
 export type Lesson = z.infer<typeof lessonSchema>
 
-export const generatedQuestionSchema = z.object({
+const generatedQuestionSchema = z.object({
   prompt_text: z.string().trim().min(1).max(4000),
   choices: z
     .array(

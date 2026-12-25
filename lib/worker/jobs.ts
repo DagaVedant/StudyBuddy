@@ -22,11 +22,11 @@ import {resolveProvider} from '@/lib/ai/resolve'
 
 const SOLVE_BATCH = 25
 
-export const DRAIN_BUDGET_MS = 200000
+const DRAIN_BUDGET_MS = 200000
 
 export const CLAIM_WINDOW_MS = 45000
 
-export const DRAIN_PATH = '/api/cron/drain-server-queue'
+const DRAIN_PATH = '/api/cron/drain-server-queue'
 
 export async function kickDrain(reason: string) {
   const secret = process.env.CRON_SECRET

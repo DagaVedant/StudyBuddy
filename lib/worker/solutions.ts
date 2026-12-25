@@ -41,7 +41,7 @@ function storedAnswer(answer: string, choices: {label: string; text: string}[]) 
   return null
 }
 
-export async function promoteDerivedAnswer(
+async function promoteDerivedAnswer(
   db: Db,
   input: {
     questionId: string
