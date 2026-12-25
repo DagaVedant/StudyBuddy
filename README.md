@@ -2,7 +2,9 @@
 
 Upload a worksheet you have already done, mark the questions you got wrong, and
 get back a record of what you actually know.
-**[Video Demo](https://youtu.be/99_e9I4S9bw?si=MLqcQiejHAVysGOl)**
+
+**[https://youtu.be/99_e9I4S9bw?si=MLqcQiejHAVysGOl](https://youtu.be/99_e9I4S9bw?si=MLqcQiejHAVysGOl)**
+
 **[trystudybuddy.vercel.app](https://trystudybuddy.vercel.app)**
 
 ## What it does
